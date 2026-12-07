@@ -13,7 +13,6 @@
   color-scheme: dark;
   --bg: #07070b;
   --panel: #12141e;
-  --panel-2: #181b28;
   --line: #2a2f42;
   --muted: #9aa3b8;
   --gold: #f7d56b;
@@ -231,7 +230,7 @@ h1 {
 }
 
 .art {
-  height: 44%;
+  height: 46%;
   position: relative;
   border-radius: 9px;
   overflow: hidden;
@@ -282,7 +281,7 @@ h1 {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 10px;
-  padding: 3.5% 4%;
+  padding: 4% 4.2%;
   background: linear-gradient(135deg, rgba(8, 10, 18, 0.94), rgba(24, 27, 42, 0.92));
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
   margin-top: auto;
@@ -297,28 +296,14 @@ h1 {
   background: linear-gradient(100deg, #fff0a8, #d9a83d);
   padding: 4px 8px;
   border-radius: 4px;
-  margin-bottom: 5px;
-}
-
-.item-title {
-  font-size: clamp(14px, 3.8vw, 19px);
-  font-weight: 900;
-  line-height: 1.25;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
-}
-
-.item-score {
-  font: 900 clamp(18px, 5vw, 26px) "Cinzel", serif;
-  color: #ffe28a;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-  margin-top: 2px;
+  margin-bottom: 6px;
 }
 
 .item-desc {
-  font-size: clamp(8.5px, 2vw, 10.5px);
-  line-height: 1.55;
-  color: #d6dce8;
-  margin: 4px 0 0;
+  font-size: clamp(9px, 2.1vw, 11px);
+  line-height: 1.6;
+  color: #e4e9f2;
+  margin: 2px 0 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -327,15 +312,27 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 8px;
+  gap: 10px;
   padding: 2% 1% 0;
   font-size: clamp(7.5px, 1.8vw, 9.5px);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
+.serial {
+  text-align: left;
+  color: #eef1f7;
+  font: 700 clamp(8px, 1.8vw, 10px) "Cinzel", serif;
+  letter-spacing: 0.6px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .stat {
   min-width: 0;
-  max-width: 40%;
+  max-width: 42%;
+  text-align: right;
 }
 
 .stat b {
@@ -350,14 +347,6 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
   color: #fff;
-}
-
-.serial {
-  text-align: center;
-  color: #d5d8e2;
-  font: 700 clamp(7.5px, 1.7vw, 9.5px) "Cinzel", serif;
-  letter-spacing: 0.6px;
-  flex: 1;
 }
 
 .rarity-foot {
@@ -441,8 +430,7 @@ h1 {
   background: linear-gradient(110deg, rgba(84, 35, 111, 0.9), rgba(21, 45, 93, 0.9));
 }
 
-.card.secret .dp,
-.card.secret .item-score {
+.card.secret .dp {
   color: #fff2a6;
   text-shadow: 0 0 10px rgba(255, 107, 219, 0.75), 0 2px 6px rgba(0, 0, 0, 0.9);
 }
@@ -534,7 +522,7 @@ textarea:focus {
 
 textarea {
   resize: vertical;
-  min-height: 64px;
+  min-height: 70px;
 }
 
 input[type="file"] {
@@ -549,31 +537,6 @@ input[type="range"] {
   accent-color: #e4bd5c;
   box-shadow: none;
   cursor: pointer;
-}
-
-.candidates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.chip {
-  border: 1px solid #3f445c;
-  background: #191c2b;
-  color: #dfe5f2;
-  border-radius: 999px;
-  padding: 7px 11px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.chip:hover {
-  transform: translateY(-1px);
-  border-color: #e4be5c;
-  color: #ffe8a3;
-  background: #22263a;
 }
 
 .hint {
@@ -754,14 +717,11 @@ input[type="range"] {
             </div>
             <div class="item-panel">
               <div class="item-label" id="vLabel">⭐ 達成ワザ</div>
-              <div class="item-title" id="vTitle">おてつだいマスター！</div>
-              <div class="item-score" id="vScore">120+</div>
               <p class="item-desc" id="vDesc">おうちのおしごとを最後までがんばった！</p>
             </div>
             <div class="footer">
-              <div class="stat"><b id="vLeftName">がんばり度</b><span id="vLeftValue">MAX!</span></div>
               <div class="serial" id="vSerial">NO. 0001</div>
-              <div class="stat" style="text-align:right"><b id="vRightName">ごほうびランク</b><span id="vRightValue">★★★★★</span></div>
+              <div class="stat"><b id="vRightName">ごほうびランク</b><span id="vRightValue">★★★★★</span></div>
               <div class="rarity-foot" id="vRarityFoot">◇◇</div>
             </div>
           </div>
@@ -797,37 +757,8 @@ input[type="range"] {
 
       <div class="section-title">02 / YOUR ACHIEVEMENT</div>
       <div class="group">
-        <label>サンプルプリセット</label>
-        <div class="candidates" id="presets">
-          <button class="chip" type="button" data-preset="おてつだい">🧹 おてつだい</button>
-          <button class="chip" type="button" data-preset="しゅくだい">✏️ しゅくだい</button>
-          <button class="chip" type="button" data-preset="はみがき">🪥 はみがき</button>
-          <button class="chip" type="button" data-preset="おかたづけ">🧸 おかたづけ</button>
-          <button class="chip" type="button" data-preset="あいさつ">🌞 あいさつ</button>
-          <button class="chip" type="button" data-preset="チャレンジ">🚀 チャレンジ</button>
-        </div>
-      </div>
-      <div class="group">
         <label for="label">項目バッジ文言（自由入力OK）</label>
         <input id="label" value="⭐ 達成ワザ" maxlength="24">
-      </div>
-      <div class="group">
-        <label>ワンタップ候補</label>
-        <div class="candidates" id="labelPresets">
-          <button class="chip" type="button">⭐ 達成ワザ</button>
-          <button class="chip" type="button">✨ とくぎ</button>
-          <button class="chip" type="button">🍰 すきなたべもの</button>
-          <button class="chip" type="button">🏆 じまん</button>
-          <button class="chip" type="button">🚀 ゆめ</button>
-        </div>
-      </div>
-      <div class="group">
-        <label for="title">項目タイトル</label>
-        <input id="title" value="おてつだいマスター！" maxlength="36">
-      </div>
-      <div class="group">
-        <label for="score">数値 / スコア表記</label>
-        <input id="score" value="120+" maxlength="14">
       </div>
       <div class="group">
         <label for="desc">説明文</label>
@@ -861,15 +792,9 @@ input[type="range"] {
       <button class="reset" id="resetCrop" type="button">↺ 画像位置をリセット</button>
 
       <div class="section-title">04 / CARD FOOTER</div>
-      <div class="row">
-        <div class="group">
-          <label for="leftName">左ステータス名</label>
-          <input id="leftName" value="がんばり度">
-        </div>
-        <div class="group">
-          <label for="leftValue">左ステータス値</label>
-          <input id="leftValue" value="MAX!">
-        </div>
+      <div class="group">
+        <label for="serial">シリアル表記</label>
+        <input id="serial" value="NO. 0001" maxlength="18">
       </div>
       <div class="row">
         <div class="group">
@@ -880,10 +805,6 @@ input[type="range"] {
           <label for="rightValue">右ステータス値</label>
           <input id="rightValue" value="★★★★★">
         </div>
-      </div>
-      <div class="group">
-        <label for="serial">シリアル表記</label>
-        <input id="serial" value="NO. 0001" maxlength="18">
       </div>
 
       <div class="actions">
@@ -916,12 +837,8 @@ input[type="range"] {
     name: 'vName',
     dp: 'vDp',
     label: 'vLabel',
-    title: 'vTitle',
-    score: 'vScore',
     desc: 'vDesc',
     ribbon: 'vRibbon',
-    leftName: 'vLeftName',
-    leftValue: 'vLeftValue',
     rightName: 'vRightName',
     rightValue: 'vRightValue',
     serial: 'vSerial'
@@ -940,36 +857,6 @@ input[type="range"] {
     $('vRarity').textContent = data.name;
     $('vRarityFoot').textContent = data.foot;
     updateCrop();
-  });
-
-  const presetText = {
-    'おてつだい': ['おてつだいマスター！', 'おうちのおしごとを最後までがんばった！', '120+'],
-    'しゅくだい': ['しゅくだい名人！', 'じぶんで考えて、さいごまでやりきった！', '100+'],
-    'はみがき': ['ピカピカはみがき！', 'まいにちていねいに歯をみがけた！', '30 DAYS'],
-    'おかたづけ': ['おかたづけ名人！', 'つかったものを、もとの場所にもどせた！', '100%'],
-    'あいさつ': ['げんきなあいさつ！', '笑顔で気持ちよくあいさつできた！', 'GOOD!'],
-    'チャレンジ': ['チャレンジせいこう！', 'むずかしいことにも勇気を出して挑戦！', 'LEVEL UP']
-  };
-
-  $('presets').addEventListener('click', e => {
-    const btn = e.target.closest('[data-preset]');
-    if (!btn) return;
-    const data = presetText[btn.dataset.preset];
-    if (!data) return;
-    $('title').value = data[0];
-    $('desc').value = data[1];
-    $('score').value = data[2];
-    $('vTitle').textContent = data[0];
-    $('vDesc').textContent = data[1];
-    $('vScore').textContent = data[2];
-  });
-
-  $('labelPresets').addEventListener('click', e => {
-    const chip = e.target.closest('.chip');
-    if (!chip) return;
-    const val = chip.textContent.trim();
-    $('label').value = val;
-    $('vLabel').textContent = val;
   });
 
   function applyImage(file) {
@@ -1010,11 +897,7 @@ input[type="range"] {
     const z = +$('zoom').value;
     const x = +$('posX').value;
     const y = +$('posY').value;
-    const isFullBg = card.classList.contains('sr') || card.classList.contains('secret');
-    const scaleFactor = z / 100;
-    const bgSize = isFullBg
-      ? `${(100 * scaleFactor).toFixed(1)}% auto`
-      : `${(100 * scaleFactor).toFixed(1)}% auto`;
+    const bgSize = `${z}% auto`;
 
     [art, cardBg].forEach(el => {
       el.style.backgroundPosition = `${x}% ${y}%`;
