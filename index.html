@@ -138,6 +138,151 @@ input[type=range]{padding:0;accent-color:#e4bd5c;box-shadow:none}
   opacity:.8 !important;
 }
 
+
+/* Rarity artwork/layout refinements */
+.card.normal .card-bg,
+.card.ar .card-bg {
+  opacity:0 !important;
+}
+.card.normal .art,
+.card.ar .art {
+  display:block !important;
+  background-color:#111521 !important;
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  border-color:rgba(255,255,255,.72);
+}
+.card.ar {
+  background:#111521 !important;
+}
+.card.ar .art {
+  border:3px solid #e9edf5;
+  box-shadow:inset 0 0 0 2px #6d7484, 0 0 14px #dce8ff55, 0 4px 12px #000a;
+}
+.card.ar .card-inner {
+  background:none !important;
+}
+.card.ar .item-panel {
+  background:#101522 !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+
+/* SR uses the same full-card artwork treatment as SECRET LEGEND. */
+.card.sr .art { display:none !important; }
+.card.sr .card-bg {
+  opacity:1 !important;
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-color:#101018 !important;
+}
+.card.sr .card-inner {
+  background:linear-gradient(180deg,rgba(7,8,17,.48),transparent 28%,rgba(7,8,17,.72)) !important;
+}
+
+/* SUPERLEGEND: deliberately more ornate and radiant than SR. */
+.card.secret {
+  border:8px solid transparent !important;
+  background:
+    linear-gradient(135deg,#09091a,#17102c 48%,#09091a) padding-box,
+    linear-gradient(115deg,#fff8c9 0%,#ff63d8 13%,#ffe88a 27%,#54efff 42%,#a36aff 57%,#fff1a8 72%,#ff58cf 86%,#fff8c9 100%) border-box !important;
+  box-shadow:
+    0 0 10px #fff2b888,
+    0 0 24px #ff54d988,
+    0 0 42px #5beaff77,
+    0 0 68px #9b58ff66,
+    0 22px 55px #000 !important;
+}
+.card.secret .card-bg {
+  opacity:1 !important;
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-color:#080914 !important;
+}
+.card.secret .card-inner {
+  background:
+    linear-gradient(180deg,rgba(8,5,25,.58),transparent 25%,transparent 58%,rgba(8,5,25,.82)),
+    repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.035) 23px 24px,transparent 25px 46px) !important;
+}
+.card.secret .rank {
+  color:#fff4bd !important;
+  border:1px solid #fff0a8 !important;
+  background:linear-gradient(110deg,#54236fdd,#152d5ddd,#54236fdd) !important;
+  box-shadow:0 0 10px #ff68d988,inset 0 0 8px #fff5 !important;
+  text-shadow:0 0 8px #ffe9a8;
+}
+.card.secret .dp {
+  color:#fff2a6 !important;
+  text-shadow:0 0 8px #ff5ad8,0 0 16px #53eaff,0 2px 4px #000 !important;
+}
+.card.secret .item-panel {
+  border:1px solid #ffe9a5 !important;
+  background:linear-gradient(135deg,rgba(24,9,44,.94),rgba(8,19,43,.94),rgba(35,8,43,.94)) !important;
+  box-shadow:0 0 8px #ff62d988,0 0 18px #4deaff55,inset 0 0 18px #fff2 !important;
+}
+.card.secret .item-label {
+  color:#20102a !important;
+  background:linear-gradient(100deg,#fff8cb,#ff7cda 28%,#74f4ff 55%,#b18aff 78%,#fff0a0) !important;
+  box-shadow:0 0 12px #fff2a9aa,0 0 18px #ff5ad866 !important;
+}
+.card.secret .item-score {
+  color:#fff2ad !important;
+  text-shadow:0 0 8px #ff6bdb,0 0 16px #52eaff,0 2px 8px #000 !important;
+}
+.card.secret .footer .stat b,
+.card.secret .rarity-foot {
+  color:#fff0ae !important;
+  text-shadow:0 0 8px #ff62d9,0 0 12px #51eaff !important;
+}
+.card.secret:before {
+  z-index:9 !important;
+  background:
+    repeating-linear-gradient(125deg,transparent 0 10px,rgba(255,255,255,.20) 11px 13px,transparent 14px 25px),
+    linear-gradient(115deg,transparent 12%,rgba(255,255,255,.42) 48%,transparent 66%),
+    radial-gradient(circle at 18% 12%,#fff 0 1px,transparent 3px),
+    radial-gradient(circle at 83% 18%,#fff3b0 0 2px,transparent 4px),
+    radial-gradient(circle at 14% 76%,#76f6ff 0 1px,transparent 4px),
+    radial-gradient(circle at 88% 82%,#ff8ce8 0 2px,transparent 4px) !important;
+  mix-blend-mode:screen !important;
+  opacity:.95 !important;
+}
+.card.secret:after {
+  z-index:8 !important;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(255,255,255,.95),transparent 5%),
+    radial-gradient(circle at 83% 18%,rgba(255,235,160,.85),transparent 6%),
+    radial-gradient(circle at 14% 76%,rgba(90,245,255,.7),transparent 7%),
+    radial-gradient(circle at 88% 82%,rgba(255,100,220,.8),transparent 7%),
+    conic-gradient(from calc(var(--hyp)*80deg),rgba(255,0,204,.28),rgba(0,234,255,.34),rgba(255,235,90,.28),rgba(139,92,246,.34),rgba(255,0,204,.28)) !important;
+  mix-blend-mode:screen !important;
+  opacity:.9 !important;
+}
+
+/* Keep the same distinctions in exported PNG/JPEG. */
+.card.exporting.normal .art,
+.card.exporting.ar .art { background-size:contain !important; }
+.card.exporting.normal .card-bg,
+.card.exporting.ar .card-bg { opacity:0 !important; }
+.card.exporting.sr .art { display:none !important; }
+.card.exporting.sr .card-bg,
+.card.exporting.secret .card-bg {
+  opacity:1 !important;
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+  background-color:#080914 !important;
+}
+.card.exporting.secret {
+  border:8px solid transparent !important;
+  background:
+    linear-gradient(135deg,#09091a,#17102c 48%,#09091a) padding-box,
+    linear-gradient(115deg,#fff8c9,#ff63d8,#ffe88a,#54efff,#a36aff,#fff1a8,#ff58cf,#fff8c9) border-box !important;
+  box-shadow:0 0 10px #fff2b888,0 0 24px #ff54d988,0 0 42px #5beaff77,0 0 68px #9b58ff66,0 22px 55px #000 !important;
+}
+
 </style>
 </head>
 <body>
