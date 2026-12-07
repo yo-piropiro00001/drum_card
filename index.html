@@ -9,285 +9,731 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#07070a;--panel:#12131c;--line:#292b3a;--muted:#929bad;--gold:#f7d56b}
-*{box-sizing:border-box}
-body{margin:0;padding:26px 22px 48px;background:radial-gradient(ellipse at 50% -15%,#222036 0%,#0b0b11 42%,var(--bg) 75%);color:#eef1f7;font-family:"Noto Sans JP",sans-serif}
-.app{max-width:1180px;margin:auto}
-.topbar{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 22px}
-h1{font:900 clamp(20px,3vw,29px) Cinzel,serif;letter-spacing:1.4px;margin:0;background:linear-gradient(110deg,#fff3b0,#d5a83e 55%,#fff);color:transparent;background-clip:text}
-.sub{color:#9ba3b4;font-size:12px;margin-top:6px}
-.layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.08fr);gap:24px;align-items:start}
-.preview-panel{position:sticky;top:18px;min-height:620px;border:1px solid #252638;border-radius:22px;background:linear-gradient(145deg,rgba(25,26,39,.9),rgba(10,11,17,.94));padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.preview-panel:before{content:"";position:absolute;width:440px;height:440px;border-radius:50%;background:#5d4b9a;filter:blur(100px);opacity:.12;pointer-events:none}
-.preview-caption{z-index:1;color:#8f98aa;font:700 10px Cinzel,serif;letter-spacing:2px;margin-bottom:20px}
-.card-stage-wrap{perspective:1100px;z-index:1;touch-action:pan-y}
-.card{--mx:50%;--my:50%;--hyp:0;--tilt:0deg;width:min( min(100%,360px), 360px);aspect-ratio:63/88;position:relative;overflow:hidden;border-radius:18px;transform-style:preserve-3d;transition:transform .12s ease-out;isolation:isolate;background:#171923;box-shadow:0 24px 55px #000b,0 0 0 1px #ffffff22}
-.card:before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.0) 38%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.04) 53%,transparent 70%);background-size:220% 220%;background-position:calc(var(--mx)*1) calc(var(--my)*1);mix-blend-mode:screen;opacity:calc(.15 + var(--hyp)*.65)}
-.card:after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.38),transparent 35%),linear-gradient(135deg,rgba(255,0,190,.12),transparent 32%,rgba(0,230,255,.14) 65%,transparent);mix-blend-mode:color-dodge;opacity:calc(.12 + var(--hyp)*.5)}
-.card-bg{position:absolute;inset:0;background:#11131c center/cover no-repeat;z-index:0}
-.card-bg.has-image{filter:saturate(1.08)}
-.card-inner{position:absolute;inset:0;z-index:2;padding:5.1% 5.5%;display:flex;flex-direction:column;gap:2.1%}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:8%;text-shadow:0 2px 5px #000}
-.rank{font:800 clamp(8px,2.1vw,11px) Cinzel,serif;letter-spacing:.7px;padding:5px 8px;border-radius:5px;background:#10131bd9;border:1px solid #ffffff55;white-space:nowrap}
-.player{font-size:clamp(9px,2.4vw,13px);font-weight:900;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dp{font:900 clamp(16px,4.5vw,23px) Cinzel,serif;color:#ffe58c;white-space:nowrap}
-.dp small{font:700 8px "Noto Sans JP";color:#fff}
-.art{height:44%;position:relative;border-radius:9px;overflow:hidden;border:2px solid #ffffff55;background:linear-gradient(145deg,#242b39,#11131b);background-position:var(--img-x,50%) var(--img-y,50%);background-size:var(--img-zoom,100%) auto;background-repeat:no-repeat;box-shadow:inset 0 0 25px #0009,0 4px 12px #0008}
-.art-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#9da8ba;font-size:12px;background:radial-gradient(circle at 50% 40%,#31384a,#11131b 70%)}
-.art-placeholder span{font-size:42px;display:block;margin-bottom:8px}
-.ribbon{position:absolute;right:0;bottom:12px;background:linear-gradient(110deg,#9f2639,#f06c76);color:white;padding:6px 12px 6px 16px;font-size:clamp(8px,2vw,11px);font-weight:900;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9% 50%);filter:drop-shadow(0 2px 4px #0008);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item-panel{position:relative;border:1px solid #ffffff40;border-radius:10px;padding:3.5% 4%;background:linear-gradient(135deg,rgba(7,9,16,.94),rgba(24,26,39,.91));box-shadow:0 5px 14px #0008;margin-top:auto}
-.item-label{display:inline-block;font-size:clamp(8px,2vw,10px);font-weight:900;letter-spacing:.4px;color:#17131a;background:linear-gradient(100deg,#fff0a8,#d9a83d);padding:4px 8px;border-radius:4px;margin-bottom:5px}
-.item-title{font-size:clamp(14px,3.8vw,19px);font-weight:900;line-height:1.25;text-shadow:0 2px 5px #000}
-.item-score{font:900 clamp(18px,5vw,26px) Cinzel,serif;color:#ffe28a;text-shadow:0 2px 8px #000;margin-top:2px}
-.item-desc{font-size:clamp(8px,2vw,10px);line-height:1.55;color:#d2d7e1;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.footer{display:flex;justify-content:space-between;align-items:end;gap:8px;padding:2% 1% 0;font-size:clamp(7px,1.8vw,9px);text-shadow:0 2px 4px #000}
-.stat{min-width:0;max-width:42%}.stat b{display:block;color:#ffe9a3;font-size:1.05em}.stat span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-.serial{text-align:center;color:#d3d5dd;font:700 clamp(7px,1.7vw,9px) Cinzel,serif;letter-spacing:.5px;flex:1}
-.rarity-foot{font:900 clamp(8px,2vw,11px) Cinzel,serif;color:#ffe08a;white-space:nowrap}
-.card.normal{border:6px solid #454b5b;background:linear-gradient(145deg,#42495a,#151923 25%,#252a36 70%,#0d1018)}
-.card.normal .card-bg{opacity:.22}
-.card.ar{border:2px solid #e6e7ed;background:#0b0d14}
-.card.ar .card-bg{opacity:1}
-.card.ar .art{display:none}
-.card.ar .item-panel{background:rgba(10,13,23,.65);backdrop-filter:blur(9px);border-color:#ffffff75}
-.card.ar .card-inner{background:linear-gradient(180deg,#080a1480,transparent 35%,#080a14a8)}
-.card.sr{border:7px solid transparent;background:linear-gradient(#14131a,#14131a) padding-box,linear-gradient(135deg,#fff1a1,#9b6a13,#fff0a0,#b37a19,#fff3b4) border-box;box-shadow:0 0 22px #e9bd4f55,0 0 45px #e8ad3b33,0 22px 55px #000}
-.card.sr .card-bg{opacity:.35}
-.card.sr .rank,.card.sr .item-panel{border-color:#e9c45d;box-shadow:0 0 13px #e4b84744}
-.card.sr .item-label{background:linear-gradient(90deg,#fff7c8,#d5a13a,#fff2a0)}
-.card.sr:after{background-image:radial-gradient(circle at 15% 15%,#fff9 0 1px,transparent 3px),radial-gradient(circle at 80% 22%,#ffe58c 0 1px,transparent 3px),radial-gradient(circle at 25% 70%,#fff 0 1px,transparent 3px),radial-gradient(circle at 75% 85%,#ffe58c 0 1px,transparent 3px),radial-gradient(circle at var(--mx) var(--my),#fff8,transparent 38%);background-size:100% 100%;opacity:.8}
-.card.secret{border:5px solid transparent;background:linear-gradient(#0a0b15,#0a0b15) padding-box,conic-gradient(from 0deg,#ff4fd8,#ffe66d,#55f5ff,#9d69ff,#ff4fd8) border-box;box-shadow:0 0 28px #8e5dff88,0 0 50px #19d9ff33,0 22px 55px #000}
-.card.secret .card-bg{opacity:1}
-.card.secret .art{display:none}
-.card.secret .card-inner{background:linear-gradient(180deg,#08081770,transparent 32%,#070816b8)}
-.card.secret .item-panel{background:rgba(5,8,20,.67);backdrop-filter:blur(8px);border-color:#a5eaffaa}
-.card.secret .rank{border-color:#a9eaff}
-.card.secret:after{background:conic-gradient(from calc(var(--hyp)*80deg),#ff00cc33,#00eaff55,#ffed6b33,#8b5cf633,#ff00cc33);mix-blend-mode:screen;opacity:.6}
-.card.secret:before{background:repeating-conic-gradient(from 0deg at var(--mx) var(--my),#ffffff00 0deg,#ffffff26 8deg,#00eaff22 14deg,#ff00c822 22deg,#ffffff00 30deg);mix-blend-mode:color-dodge;opacity:.55}
-.controls{background:rgba(18,19,28,.94);border:1px solid #292b3a;border-radius:20px;padding:22px;box-shadow:0 15px 40px #0006}
-.section-title{font:800 12px Cinzel,serif;color:#e9c76b;letter-spacing:1.4px;margin:2px 0 14px}
-.group{margin-bottom:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:11px;font-weight:800;color:#9ca6b8;margin:0 0 6px}
-input,select,textarea{width:100%;border:1px solid #303447;background:#090a11;color:#f5f6fa;border-radius:9px;padding:10px 11px;font:500 13px "Noto Sans JP";outline:none;min-width:0}
-input:focus,select:focus,textarea:focus{border-color:#65d9ed;box-shadow:0 0 0 2px #65d9ed20}
-textarea{resize:vertical;min-height:62px}
-input[type=file]{font-size:11px;padding:8px}
-input[type=range]{padding:0;accent-color:#e4bd5c;box-shadow:none}
-.candidates{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid #41445a;background:#1a1c29;color:#dce1ec;border-radius:20px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer}
-.chip:hover{border-color:#e2bd5b;color:#ffe49a}
-.hint{font-size:10px;color:#818b9d;margin-top:5px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.export{border:0;border-radius:11px;padding:13px 10px;font:900 12px "Noto Sans JP";cursor:pointer;color:#14120c;background:linear-gradient(120deg,#fff0a0,#d8a637);box-shadow:0 5px 18px #d6a53a33}
-.export.jpeg{background:linear-gradient(120deg,#e5f7ff,#7db7d8);color:#07111a}
-.export:disabled{opacity:.5;cursor:wait}
-.reset{background:#222535;border:1px solid #3b4055;color:#dce2ee;border-radius:8px;padding:8px 12px;font-size:11px;cursor:pointer}
-.drop-active{outline:2px dashed #f3d06c;outline-offset:5px}
-.note{color:#7f899b;font-size:10px;text-align:center;margin-top:14px;line-height:1.6}
-@media(max-width:800px){body{padding:18px 12px 35px}.layout{grid-template-columns:1fr}.preview-panel{position:relative;top:auto;min-height:0;padding:24px 14px 28px}.card{width:min(82vw,360px)}.controls{padding:18px}.topbar{align-items:start;flex-direction:column}}
-@media(max-width:390px){.row{gap:7px}.controls{padding:14px}.card{width:min(88vw,360px)}}
-@media print{body{background:#fff;padding:0}.controls,.topbar,.preview-caption{display:none!important}.layout{display:block}.preview-panel{border:0;background:white;min-height:0;padding:0}.card{box-shadow:none}}
-
-/* Export mode: keep the card typography/layout unchanged while recreating foil
-   effects with html2canvas-friendly layered gradients (no blend/backdrop filters). */
-.card.exporting::before {
-  background:
-    linear-gradient(115deg, transparent 12%, rgba(255,255,255,.04) 30%, rgba(255,255,255,.48) 47%, rgba(255,255,255,.10) 54%, transparent 72%),
-    linear-gradient(35deg, rgba(255,0,180,.13), transparent 32%, rgba(0,225,255,.16) 68%, transparent) !important;
-  mix-blend-mode:normal !important;
-  opacity:.9 !important;
-}
-.card.exporting::after {
-  background:
-    radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.42), transparent 43%),
-    repeating-linear-gradient(125deg, transparent 0 17px, rgba(255,255,255,.10) 18px 20px, transparent 21px 37px),
-    linear-gradient(135deg, rgba(255,0,190,.14), transparent 35%, rgba(0,230,255,.18) 70%, transparent) !important;
-  mix-blend-mode:normal !important;
-  opacity:.85 !important;
-}
-.card.exporting.ar .item-panel,
-.card.exporting.secret .item-panel {
-  -webkit-backdrop-filter:none !important;
-  backdrop-filter:none !important;
-  background:rgba(8,10,20,.76) !important;
-}
-.card.exporting.sr {
-  border:7px solid #d8b34f !important;
-  background:linear-gradient(145deg,#fff0a1,#a8751c 30%,#fff1a3 55%,#a8751c 80%,#fff0a1) !important;
-}
-.card.exporting.secret {
-  border:5px solid #9b78e8 !important;
-  background:
-    linear-gradient(135deg,#ff58d5,#f7df70 25%,#51e9f2 50%,#9c70ff 75%,#ff58d5) !important;
-  box-shadow:0 0 28px #8e5dff88,0 0 50px #19d9ff33,0 22px 55px #000 !important;
-}
-.card.exporting.secret .card-inner {
-  background:linear-gradient(180deg,rgba(8,8,23,.52),transparent 32%,rgba(7,8,22,.78)) !important;
-}
-.card.exporting.secret::before {
-  background:
-    repeating-linear-gradient(125deg,transparent 0 12px,rgba(255,255,255,.24) 13px 16px,transparent 17px 29px),
-    linear-gradient(115deg,transparent 20%,rgba(255,255,255,.42) 49%,transparent 70%) !important;
-  opacity:.9 !important;
-}
-.card.exporting.secret::after {
-  background:
-    repeating-linear-gradient(35deg,rgba(255,0,200,.10) 0 16px,rgba(0,230,255,.13) 17px 33px,rgba(255,230,80,.10) 34px 49px),
-    radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.42),transparent 48%) !important;
-  opacity:.8 !important;
+:root {
+  color-scheme: dark;
+  --bg: #07070b;
+  --panel: #12141e;
+  --panel-2: #181b28;
+  --line: #2a2f42;
+  --muted: #9aa3b8;
+  --gold: #f7d56b;
+  --cyan: #65d9ed;
+  --img-zoom: 100%;
+  --img-x: 50%;
+  --img-y: 50%;
 }
 
+* { box-sizing: border-box; }
 
-/* Rarity artwork/layout refinements */
-.card.normal .card-bg,
-.card.ar .card-bg {
-  opacity:0 !important;
+body {
+  margin: 0;
+  padding: 26px 22px 54px;
+  background:
+    radial-gradient(ellipse at 50% -15%, #272242 0%, #0d0e16 44%, var(--bg) 78%);
+  color: #eef1f7;
+  font-family: "Noto Sans JP", sans-serif;
+  min-height: 100vh;
 }
-.card.normal .art,
-.card.ar .art {
-  display:block !important;
-  background-color:#111521 !important;
-  background-size:contain !important;
-  background-position:center !important;
-  background-repeat:no-repeat !important;
-  border-color:rgba(255,255,255,.72);
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
 }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+h1 {
+  font: 900 clamp(21px, 3vw, 30px) "Cinzel", serif;
+  letter-spacing: 1.5px;
+  margin: 0;
+  background: linear-gradient(110deg, #fff4b8, #deb043 52%, #ffffff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sub {
+  color: #a4aec2;
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Preview Panel */
+.preview-panel {
+  position: sticky;
+  top: 18px;
+  min-height: 630px;
+  border: 1px solid #282c40;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(114, 88, 196, 0.14), transparent 60%),
+    linear-gradient(155deg, rgba(24, 26, 40, 0.94), rgba(10, 11, 18, 0.97));
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.preview-panel::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: #624ba8;
+  filter: blur(110px);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.preview-caption {
+  z-index: 1;
+  color: #9aa4b8;
+  font: 700 10px "Cinzel", serif;
+  letter-spacing: 2.2px;
+  margin-bottom: 20px;
+}
+
+.card-stage-wrap {
+  perspective: 1100px;
+  z-index: 1;
+  touch-action: pan-y;
+  padding: 6px;
+}
+
+.card {
+  --mx: 50%;
+  --my: 50%;
+  --hyp: 0;
+  width: min(100%, 360px);
+  aspect-ratio: 63 / 88;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out, box-shadow 0.25s ease;
+  isolation: isolate;
+  background: #171923;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0.05) 53%,
+    transparent 70%
+  );
+  background-size: 220% 220%;
+  background-position: var(--mx) var(--my);
+  mix-blend-mode: screen;
+  opacity: calc(0.14 + var(--hyp) * 0.65);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.36), transparent 36%),
+    linear-gradient(135deg, rgba(255, 0, 190, 0.12), transparent 34%, rgba(0, 230, 255, 0.14) 68%, transparent);
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.12 + var(--hyp) * 0.5);
+}
+
+.card-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #11131c;
+  background-repeat: no-repeat;
+  background-position: var(--img-x) var(--img-y);
+  background-size: var(--img-zoom) auto;
+  z-index: 0;
+  opacity: 0;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  padding: 5.1% 5.5%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.1%;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 8%;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.rank {
+  font: 800 clamp(8px, 2.1vw, 11px) "Cinzel", serif;
+  letter-spacing: 0.7px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(16, 19, 27, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  white-space: nowrap;
+}
+
+.player {
+  font-size: clamp(9.5px, 2.4vw, 13px);
+  font-weight: 900;
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp {
+  font: 900 clamp(16px, 4.5vw, 23px) "Cinzel", serif;
+  color: #ffe58c;
+  white-space: nowrap;
+}
+
+.dp small {
+  font: 700 8px "Noto Sans JP", sans-serif;
+  color: #fff;
+}
+
+.art {
+  height: 44%;
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background-color: #141824;
+  background-repeat: no-repeat;
+  background-position: var(--img-x) var(--img-y);
+  background-size: var(--img-zoom) auto;
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.art-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #a6b1c4;
+  font-size: 12px;
+  background: radial-gradient(circle at 50% 40%, #31384a, #11131b 72%);
+}
+
+.art-placeholder span {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 8px;
+  color: #f4d26b;
+}
+
+.ribbon {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  background: linear-gradient(110deg, #9f2639, #f06c76);
+  color: #fff;
+  padding: 6px 12px 6px 16px;
+  font-size: clamp(8.5px, 2vw, 11px);
+  font-weight: 900;
+  border-radius: 10px 0 0 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-panel {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  padding: 3.5% 4%;
+  background: linear-gradient(135deg, rgba(8, 10, 18, 0.94), rgba(24, 27, 42, 0.92));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
+  margin-top: auto;
+}
+
+.item-label {
+  display: inline-block;
+  font-size: clamp(8px, 2vw, 10px);
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #17131a;
+  background: linear-gradient(100deg, #fff0a8, #d9a83d);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+
+.item-title {
+  font-size: clamp(14px, 3.8vw, 19px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+}
+
+.item-score {
+  font: 900 clamp(18px, 5vw, 26px) "Cinzel", serif;
+  color: #ffe28a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  margin-top: 2px;
+}
+
+.item-desc {
+  font-size: clamp(8.5px, 2vw, 10.5px);
+  line-height: 1.55;
+  color: #d6dce8;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 2% 1% 0;
+  font-size: clamp(7.5px, 1.8vw, 9.5px);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.stat {
+  min-width: 0;
+  max-width: 40%;
+}
+
+.stat b {
+  display: block;
+  color: #ffe9a3;
+  font-size: 1.05em;
+}
+
+.stat span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+
+.serial {
+  text-align: center;
+  color: #d5d8e2;
+  font: 700 clamp(7.5px, 1.7vw, 9.5px) "Cinzel", serif;
+  letter-spacing: 0.6px;
+  flex: 1;
+}
+
+.rarity-foot {
+  font: 900 clamp(8px, 2vw, 11px) "Cinzel", serif;
+  color: #ffe08a;
+  white-space: nowrap;
+}
+
+/* Rarity Styles */
+.card.normal {
+  border: 6px solid #4c5366;
+  background: linear-gradient(145deg, #434b5e, #151923 28%, #252b38 72%, #0d1018);
+}
+
 .card.ar {
-  background:#111521 !important;
+  border: 3px solid #e9edf5;
+  background: #111521;
 }
+
 .card.ar .art {
-  border:3px solid #e9edf5;
-  box-shadow:inset 0 0 0 2px #6d7484, 0 0 14px #dce8ff55, 0 4px 12px #000a;
+  border: 3px solid #e9edf5;
+  box-shadow: inset 0 0 0 2px #6d7484, 0 0 14px rgba(220, 232, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.65);
 }
-.card.ar .card-inner {
-  background:none !important;
-}
+
 .card.ar .item-panel {
-  background:#101522 !important;
-  -webkit-backdrop-filter:none !important;
-  backdrop-filter:none !important;
+  background: rgba(14, 19, 32, 0.9);
 }
 
-/* SR uses the same full-card artwork treatment as SECRET LEGEND. */
-.card.sr .art { display:none !important; }
+.card.sr {
+  border: 7px solid #d9b148;
+  background: linear-gradient(145deg, #1b1712, #12131c 50%, #1d1811);
+  box-shadow: 0 0 22px rgba(233, 189, 79, 0.34), 0 22px 55px rgba(0, 0, 0, 0.78);
+}
+
+.card.sr .art {
+  display: none;
+}
+
 .card.sr .card-bg {
-  opacity:1 !important;
-  background-size:contain !important;
-  background-position:center !important;
-  background-repeat:no-repeat !important;
-  background-color:#101018 !important;
-}
-.card.sr .card-inner {
-  background:linear-gradient(180deg,rgba(7,8,17,.48),transparent 28%,rgba(7,8,17,.72)) !important;
+  opacity: 1;
 }
 
-/* SUPERLEGEND: deliberately more ornate and radiant than SR. */
+.card.sr .card-inner {
+  background: linear-gradient(180deg, rgba(7, 8, 17, 0.56), transparent 28%, rgba(7, 8, 17, 0.78));
+}
+
+.card.sr .rank,
+.card.sr .item-panel {
+  border-color: #e9c45d;
+  box-shadow: 0 0 13px rgba(228, 184, 71, 0.28);
+}
+
+.card.sr .item-label {
+  background: linear-gradient(90deg, #fff7c8, #d5a13a, #fff2a0);
+}
+
 .card.secret {
-  border:8px solid transparent !important;
-  background:
-    linear-gradient(135deg,#09091a,#17102c 48%,#09091a) padding-box,
-    linear-gradient(115deg,#fff8c9 0%,#ff63d8 13%,#ffe88a 27%,#54efff 42%,#a36aff 57%,#fff1a8 72%,#ff58cf 86%,#fff8c9 100%) border-box !important;
+  border: 7px solid #c98cff;
+  background: linear-gradient(135deg, #09091a, #17102c 50%, #09091a);
   box-shadow:
-    0 0 10px #fff2b888,
-    0 0 24px #ff54d988,
-    0 0 42px #5beaff77,
-    0 0 68px #9b58ff66,
-    0 22px 55px #000 !important;
+    0 0 16px rgba(255, 98, 217, 0.55),
+    0 0 38px rgba(83, 234, 255, 0.38),
+    0 22px 55px rgba(0, 0, 0, 0.85);
 }
+
+.card.secret .art {
+  display: none;
+}
+
 .card.secret .card-bg {
-  opacity:1 !important;
-  background-size:contain !important;
-  background-position:center !important;
-  background-repeat:no-repeat !important;
-  background-color:#080914 !important;
+  opacity: 1;
 }
+
 .card.secret .card-inner {
-  background:
-    linear-gradient(180deg,rgba(8,5,25,.58),transparent 25%,transparent 58%,rgba(8,5,25,.82)),
-    repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.035) 23px 24px,transparent 25px 46px) !important;
+  background: linear-gradient(180deg, rgba(8, 5, 25, 0.62), transparent 26%, transparent 56%, rgba(8, 5, 25, 0.84));
 }
+
 .card.secret .rank {
-  color:#fff4bd !important;
-  border:1px solid #fff0a8 !important;
-  background:linear-gradient(110deg,#54236fdd,#152d5ddd,#54236fdd) !important;
-  box-shadow:0 0 10px #ff68d988,inset 0 0 8px #fff5 !important;
-  text-shadow:0 0 8px #ffe9a8;
+  color: #fff4bd;
+  border-color: #fff0a8;
+  background: linear-gradient(110deg, rgba(84, 35, 111, 0.9), rgba(21, 45, 93, 0.9));
 }
-.card.secret .dp {
-  color:#fff2a6 !important;
-  text-shadow:0 0 8px #ff5ad8,0 0 16px #53eaff,0 2px 4px #000 !important;
-}
-.card.secret .item-panel {
-  border:1px solid #ffe9a5 !important;
-  background:linear-gradient(135deg,rgba(24,9,44,.94),rgba(8,19,43,.94),rgba(35,8,43,.94)) !important;
-  box-shadow:0 0 8px #ff62d988,0 0 18px #4deaff55,inset 0 0 18px #fff2 !important;
-}
-.card.secret .item-label {
-  color:#20102a !important;
-  background:linear-gradient(100deg,#fff8cb,#ff7cda 28%,#74f4ff 55%,#b18aff 78%,#fff0a0) !important;
-  box-shadow:0 0 12px #fff2a9aa,0 0 18px #ff5ad866 !important;
-}
+
+.card.secret .dp,
 .card.secret .item-score {
-  color:#fff2ad !important;
-  text-shadow:0 0 8px #ff6bdb,0 0 16px #52eaff,0 2px 8px #000 !important;
+  color: #fff2a6;
+  text-shadow: 0 0 10px rgba(255, 107, 219, 0.75), 0 2px 6px rgba(0, 0, 0, 0.9);
 }
+
+.card.secret .item-panel {
+  border-color: #ffe9a5;
+  background: linear-gradient(135deg, rgba(24, 9, 44, 0.92), rgba(8, 19, 43, 0.92), rgba(35, 8, 43, 0.92));
+}
+
+.card.secret .item-label {
+  color: #20102a;
+  background: linear-gradient(100deg, #fff8cb, #ff7cda 35%, #74f4ff 70%, #fff0a0);
+}
+
 .card.secret .footer .stat b,
 .card.secret .rarity-foot {
-  color:#fff0ae !important;
-  text-shadow:0 0 8px #ff62d9,0 0 12px #51eaff !important;
-}
-.card.secret:before {
-  z-index:9 !important;
-  background:
-    repeating-linear-gradient(125deg,transparent 0 10px,rgba(255,255,255,.20) 11px 13px,transparent 14px 25px),
-    linear-gradient(115deg,transparent 12%,rgba(255,255,255,.42) 48%,transparent 66%),
-    radial-gradient(circle at 18% 12%,#fff 0 1px,transparent 3px),
-    radial-gradient(circle at 83% 18%,#fff3b0 0 2px,transparent 4px),
-    radial-gradient(circle at 14% 76%,#76f6ff 0 1px,transparent 4px),
-    radial-gradient(circle at 88% 82%,#ff8ce8 0 2px,transparent 4px) !important;
-  mix-blend-mode:screen !important;
-  opacity:.95 !important;
-}
-.card.secret:after {
-  z-index:8 !important;
-  background:
-    radial-gradient(circle at 18% 12%,rgba(255,255,255,.95),transparent 5%),
-    radial-gradient(circle at 83% 18%,rgba(255,235,160,.85),transparent 6%),
-    radial-gradient(circle at 14% 76%,rgba(90,245,255,.7),transparent 7%),
-    radial-gradient(circle at 88% 82%,rgba(255,100,220,.8),transparent 7%),
-    conic-gradient(from calc(var(--hyp)*80deg),rgba(255,0,204,.28),rgba(0,234,255,.34),rgba(255,235,90,.28),rgba(139,92,246,.34),rgba(255,0,204,.28)) !important;
-  mix-blend-mode:screen !important;
-  opacity:.9 !important;
+  color: #fff0ae;
 }
 
-/* Keep the same distinctions in exported PNG/JPEG. */
-.card.exporting.normal .art,
-.card.exporting.ar .art { background-size:contain !important; }
-.card.exporting.normal .card-bg,
-.card.exporting.ar .card-bg { opacity:0 !important; }
-.card.exporting.sr .art { display:none !important; }
-.card.exporting.sr .card-bg,
-.card.exporting.secret .card-bg {
-  opacity:1 !important;
-  background-size:contain !important;
-  background-position:center !important;
-  background-repeat:no-repeat !important;
-  background-color:#080914 !important;
-}
-.card.exporting.secret {
-  border:8px solid transparent !important;
-  background:
-    linear-gradient(135deg,#09091a,#17102c 48%,#09091a) padding-box,
-    linear-gradient(115deg,#fff8c9,#ff63d8,#ffe88a,#54efff,#a36aff,#fff1a8,#ff58cf,#fff8c9) border-box !important;
-  box-shadow:0 0 10px #fff2b888,0 0 24px #ff54d988,0 0 42px #5beaff77,0 0 68px #9b58ff66,0 22px 55px #000 !important;
+/* Controls Panel */
+.controls {
+  background: rgba(18, 20, 30, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
 }
 
+.section-title {
+  font: 800 11.5px "Cinzel", serif;
+  color: #ebd078;
+  letter-spacing: 1.5px;
+  margin: 20px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.group {
+  margin-bottom: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #a4aec2;
+  margin: 0 0 6px;
+}
+
+label output {
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  font-size: 11px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #32374d;
+  background: #0b0d15;
+  color: #f5f7fc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: 500 13px "Noto Sans JP", sans-serif;
+  outline: none;
+  min-width: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(101, 217, 237, 0.16);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+input[type="file"] {
+  font-size: 11.5px;
+  padding: 8px;
+}
+
+input[type="range"] {
+  padding: 6px 0;
+  background: transparent;
+  border: 0;
+  accent-color: #e4bd5c;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  border: 1px solid #3f445c;
+  background: #191c2b;
+  color: #dfe5f2;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+  border-color: #e4be5c;
+  color: #ffe8a3;
+  background: #22263a;
+}
+
+.hint {
+  font-size: 10.5px;
+  color: #8892a6;
+  margin-top: 5px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.export {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 12px;
+  font: 900 12.5px "Noto Sans JP", sans-serif;
+  cursor: pointer;
+  color: #14120c;
+  background: linear-gradient(120deg, #fff1a6, #d9a738);
+  box-shadow: 0 6px 20px rgba(214, 165, 58, 0.25);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.export:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.export.jpeg {
+  background: linear-gradient(120deg, #e7f8ff, #7eb8da);
+  color: #07111a;
+  box-shadow: 0 6px 20px rgba(126, 184, 218, 0.22);
+}
+
+.export:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.reset {
+  background: #202436;
+  border: 1px solid #3c425b;
+  color: #e2e8f5;
+  border-radius: 9px;
+  padding: 8px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.reset:hover {
+  border-color: #8ea0c4;
+  background: #282d42;
+}
+
+.drop-active .card {
+  outline: 2px dashed #f3d06c;
+  outline-offset: 6px;
+}
+
+.note {
+  color: #8892a6;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.65;
+  z-index: 1;
+}
+
+/* Export mode overrides for html2canvas stability */
+.card.exporting {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.card.exporting::before,
+.card.exporting::after {
+  display: none !important;
+}
+
+.card.exporting .ribbon {
+  box-shadow: none !important;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding: 18px 12px 40px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .preview-panel {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    padding: 22px 14px 26px;
+  }
+  .card {
+    width: min(82vw, 360px);
+  }
+  .controls {
+    padding: 18px;
+  }
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .row,
+  .actions {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    width: min(88vw, 360px);
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+  }
+  .controls,
+  .topbar,
+  .preview-caption,
+  .note {
+    display: none !important;
+  }
+  .layout {
+    display: block;
+  }
+  .preview-panel {
+    border: 0;
+    background: #fff;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .card {
+    box-shadow: none;
+  }
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar"><div><h1>Achievement Card Generator</h1><div class="sub">きみの「できた！」を、世界にひとつのカードに。</div></div></header>
+  <header class="topbar">
+    <div>
+      <h1>Achievement Card Generator</h1>
+      <div class="sub">きみの「できた！」を、世界にひとつのカードに。</div>
+    </div>
+  </header>
+
   <main class="layout">
     <section class="preview-panel">
       <div class="preview-caption">LIVE CARD PREVIEW · 63 × 88 mm RATIO</div>
@@ -301,7 +747,9 @@ input[type=range]{padding:0;accent-color:#e4bd5c;box-shadow:none}
               <span class="dp">♛ <span id="vDp">120</span><small> DP</small></span>
             </div>
             <div class="art" id="art">
-              <div class="art-placeholder" id="placeholder"><div><span>✦</span>ここにお気に入りの写真を！</div></div>
+              <div class="art-placeholder" id="placeholder">
+                <div><span>✦</span>ここにお気に入りの写真を！</div>
+              </div>
               <div class="ribbon" id="vRibbon">✨ はじめて記念</div>
             </div>
             <div class="item-panel">
@@ -319,224 +767,375 @@ input[type=range]{padding:0;accent-color:#e4bd5c;box-shadow:none}
           </div>
         </article>
       </div>
-      <div class="note">カードをマウスや指で動かすと、キラキラの角度が変わります。<br>画像はカード内にドラッグ＆ドロップしても読み込めます。</div>
+      <div class="note">
+        カードをマウスや指で動かすと、キラキラの角度が変わります。<br>
+        画像はカード内にドラッグ＆ドロップしても読み込めます。
+      </div>
     </section>
+
     <section class="controls">
       <div class="section-title">01 / CARD STYLE</div>
-      <div class="group"><label for="rarity">レアリティ</label><select id="rarity"><option value="normal">NORMAL · BRONZE</option><option value="ar">ART RARE · AR</option><option value="sr">SUPER GOLD · SR</option><option value="secret">SECRET LEGEND</option></select></div>
-      <div class="row">
-        <div class="group"><label for="name">プレイヤー名</label><input id="name" value="なまえ" maxlength="18"></div>
-        <div class="group"><label for="dp">DP（達成ポイント）</label><input id="dp" value="120" maxlength="8"></div>
+      <div class="group">
+        <label for="rarity">レアリティ</label>
+        <select id="rarity">
+          <option value="normal">NORMAL · BRONZE</option>
+          <option value="ar">ART RARE · AR</option>
+          <option value="sr">SUPER GOLD · SR</option>
+          <option value="secret">SECRET LEGEND</option>
+        </select>
       </div>
-      <div class="section-title">02 / YOUR ACHIEVEMENT</div>
-      <div class="group"><label>サンプルプリセット</label><div class="candidates" id="presets">
-        <button class="chip" data-preset="おてつだい">🧹 おてつだい</button><button class="chip" data-preset="しゅくだい">✏️ しゅくだい</button><button class="chip" data-preset="はみがき">🪥 はみがき</button><button class="chip" data-preset="おかたづけ">🧸 おかたづけ</button><button class="chip" data-preset="あいさつ">🌞 あいさつ</button><button class="chip" data-preset="チャレンジ">🚀 チャレンジ</button>
-      </div></div>
-      <div class="group"><label for="label">項目バッジ文言（自由入力OK）</label><input id="label" value="⭐ 達成ワザ" maxlength="24"></div>
-      <div class="group"><label>ワンタップ候補</label><div class="candidates" id="labelPresets">
-        <button class="chip">⭐ 達成ワザ</button><button class="chip">✨ とくぎ</button><button class="chip">🍰 すきなたべもの</button><button class="chip">🏆 じまん</button><button class="chip">🚀 ゆめ</button>
-      </div></div>
-      <div class="group"><label for="title">項目タイトル</label><input id="title" value="おてつだいマスター！" maxlength="36"></div>
-      <div class="group"><label for="score">数値 / スコア表記</label><input id="score" value="120+" maxlength="14"></div>
-      <div class="group"><label for="desc">説明文</label><textarea id="desc">おうちのおしごとを最後までがんばった！</textarea></div>
-      <div class="group"><label for="ribbon">記念リボン</label><input id="ribbon" value="✨ はじめて記念" maxlength="24"></div>
-      <div class="section-title">03 / ARTWORK & CROP</div>
-      <div class="group"><label for="image">画像を選択</label><input type="file" id="image" accept="image/*"><div class="hint">JPG / PNG / WebP 対応</div></div>
-      <div class="group"><label for="zoom">ズーム倍率 <output id="zoomOut">100%</output></label><input type="range" id="zoom" min="100" max="240" value="100"></div>
       <div class="row">
-        <div class="group"><label for="posX">X位置 <output id="xOut">50%</output></label><input type="range" id="posX" min="0" max="100" value="50"></div>
-        <div class="group"><label for="posY">Y位置 <output id="yOut">50%</output></label><input type="range" id="posY" min="0" max="100" value="50"></div>
+        <div class="group">
+          <label for="name">プレイヤー名</label>
+          <input id="name" value="なまえ" maxlength="18">
+        </div>
+        <div class="group">
+          <label for="dp">DP（達成ポイント）</label>
+          <input id="dp" value="120" maxlength="8">
+        </div>
+      </div>
+
+      <div class="section-title">02 / YOUR ACHIEVEMENT</div>
+      <div class="group">
+        <label>サンプルプリセット</label>
+        <div class="candidates" id="presets">
+          <button class="chip" type="button" data-preset="おてつだい">🧹 おてつだい</button>
+          <button class="chip" type="button" data-preset="しゅくだい">✏️ しゅくだい</button>
+          <button class="chip" type="button" data-preset="はみがき">🪥 はみがき</button>
+          <button class="chip" type="button" data-preset="おかたづけ">🧸 おかたづけ</button>
+          <button class="chip" type="button" data-preset="あいさつ">🌞 あいさつ</button>
+          <button class="chip" type="button" data-preset="チャレンジ">🚀 チャレンジ</button>
+        </div>
+      </div>
+      <div class="group">
+        <label for="label">項目バッジ文言（自由入力OK）</label>
+        <input id="label" value="⭐ 達成ワザ" maxlength="24">
+      </div>
+      <div class="group">
+        <label>ワンタップ候補</label>
+        <div class="candidates" id="labelPresets">
+          <button class="chip" type="button">⭐ 達成ワザ</button>
+          <button class="chip" type="button">✨ とくぎ</button>
+          <button class="chip" type="button">🍰 すきなたべもの</button>
+          <button class="chip" type="button">🏆 じまん</button>
+          <button class="chip" type="button">🚀 ゆめ</button>
+        </div>
+      </div>
+      <div class="group">
+        <label for="title">項目タイトル</label>
+        <input id="title" value="おてつだいマスター！" maxlength="36">
+      </div>
+      <div class="group">
+        <label for="score">数値 / スコア表記</label>
+        <input id="score" value="120+" maxlength="14">
+      </div>
+      <div class="group">
+        <label for="desc">説明文</label>
+        <textarea id="desc">おうちのおしごとを最後までがんばった！</textarea>
+      </div>
+      <div class="group">
+        <label for="ribbon">記念リボン</label>
+        <input id="ribbon" value="✨ はじめて記念" maxlength="24">
+      </div>
+
+      <div class="section-title">03 / ARTWORK &amp; CROP</div>
+      <div class="group">
+        <label for="image">画像を選択</label>
+        <input type="file" id="image" accept="image/*">
+        <div class="hint">JPG / PNG / WebP 対応</div>
+      </div>
+      <div class="group">
+        <label for="zoom">ズーム倍率 <output id="zoomOut">100%</output></label>
+        <input type="range" id="zoom" min="100" max="240" value="100">
+      </div>
+      <div class="row">
+        <div class="group">
+          <label for="posX">X位置 <output id="xOut">50%</output></label>
+          <input type="range" id="posX" min="0" max="100" value="50">
+        </div>
+        <div class="group">
+          <label for="posY">Y位置 <output id="yOut">50%</output></label>
+          <input type="range" id="posY" min="0" max="100" value="50">
+        </div>
       </div>
       <button class="reset" id="resetCrop" type="button">↺ 画像位置をリセット</button>
-      <div class="section-title" style="margin-top:22px">04 / CARD FOOTER</div>
+
+      <div class="section-title">04 / CARD FOOTER</div>
       <div class="row">
-        <div class="group"><label for="leftName">左ステータス名</label><input id="leftName" value="がんばり度"></div>
-        <div class="group"><label for="leftValue">左ステータス値</label><input id="leftValue" value="MAX!"></div>
+        <div class="group">
+          <label for="leftName">左ステータス名</label>
+          <input id="leftName" value="がんばり度">
+        </div>
+        <div class="group">
+          <label for="leftValue">左ステータス値</label>
+          <input id="leftValue" value="MAX!">
+        </div>
       </div>
       <div class="row">
-        <div class="group"><label for="rightName">右ステータス名</label><input id="rightName" value="ごほうびランク"></div>
-        <div class="group"><label for="rightValue">右ステータス値</label><input id="rightValue" value="★★★★★"></div>
+        <div class="group">
+          <label for="rightName">右ステータス名</label>
+          <input id="rightName" value="ごほうびランク">
+        </div>
+        <div class="group">
+          <label for="rightValue">右ステータス値</label>
+          <input id="rightValue" value="★★★★★">
+        </div>
       </div>
-      <div class="group"><label for="serial">シリアル表記</label><input id="serial" value="NO. 0001" maxlength="18"></div>
-      <div class="actions"><button class="export" id="savePng">⬇ PNGで保存</button><button class="export jpeg" id="saveJpeg">⬇ JPEGで保存</button></div>
-      <div class="note">PNGは高精細・透過背景を保持。JPEGは白背景に合成するため、印刷やコンビニプリントにおすすめです。</div>
+      <div class="group">
+        <label for="serial">シリアル表記</label>
+        <input id="serial" value="NO. 0001" maxlength="18">
+      </div>
+
+      <div class="actions">
+        <button class="export" id="savePng" type="button">⬇ PNGで保存</button>
+        <button class="export jpeg" id="saveJpeg" type="button">⬇ JPEGで保存</button>
+      </div>
+      <div class="note">
+        PNGは高精細・透過背景を保持。JPEGは白背景に合成するため、印刷やコンビニプリントにおすすめです。
+      </div>
     </section>
   </main>
 </div>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const card = $('card'), art = $('art'), cardBg = $('cardBg'), wrap = $('cardWrap');
-  let imageUrl = '';
+  const card = $('card');
+  const art = $('art');
+  const cardBg = $('cardBg');
+  const wrap = $('cardWrap');
+
   const rarityData = {
-    normal:{class:'normal',name:'BRONZE',foot:'◇◇'},
-    ar:{class:'ar',name:'ART RARE',foot:'★ AR'},
-    sr:{class:'sr',name:'SUPER GOLD',foot:'★★ SR'},
-    secret:{class:'secret',name:'SECRET LEGEND',foot:'💎 SECRET'}
+    normal: { class: 'normal', name: 'BRONZE', foot: '◇◇' },
+    ar: { class: 'ar', name: 'ART RARE', foot: '★ AR' },
+    sr: { class: 'sr', name: 'SUPER GOLD', foot: '★★ SR' },
+    secret: { class: 'secret', name: 'SECRET LEGEND', foot: '💎 SECRET' }
   };
+
   const bindings = {
-    name:'vName',dp:'vDp',label:'vLabel',title:'vTitle',score:'vScore',desc:'vDesc',
-    ribbon:'vRibbon',leftName:'vLeftName',leftValue:'vLeftValue',
-    rightName:'vRightName',rightValue:'vRightValue',serial:'vSerial'
+    name: 'vName',
+    dp: 'vDp',
+    label: 'vLabel',
+    title: 'vTitle',
+    score: 'vScore',
+    desc: 'vDesc',
+    ribbon: 'vRibbon',
+    leftName: 'vLeftName',
+    leftValue: 'vLeftValue',
+    rightName: 'vRightName',
+    rightValue: 'vRightValue',
+    serial: 'vSerial'
   };
-  Object.entries(bindings).forEach(([input,output]) => {
-    $(input).addEventListener('input', () => { $(output).textContent = $(input).value; });
+
+  Object.entries(bindings).forEach(([input, output]) => {
+    $(input).addEventListener('input', () => {
+      $(output).textContent = $(input).value;
+    });
   });
+
   $('rarity').addEventListener('change', e => {
     const data = rarityData[e.target.value];
-    card.classList.remove('normal','ar','sr','secret');
+    card.classList.remove('normal', 'ar', 'sr', 'secret');
     card.classList.add(data.class);
     $('vRarity').textContent = data.name;
     $('vRarityFoot').textContent = data.foot;
+    updateCrop();
   });
+
   const presetText = {
-    'おてつだい':['おてつだいマスター！','おうちのおしごとを最後までがんばった！','120+'],
-    'しゅくだい':['しゅくだい名人！','じぶんで考えて、さいごまでやりきった！','100+'],
-    'はみがき':['ピカピカはみがき！','まいにちていねいに歯をみがけた！','30 DAYS'],
-    'おかたづけ':['おかたづけ名人！','つかったものを、もとの場所にもどせた！','100%'],
-    'あいさつ':['げんきなあいさつ！','笑顔で気持ちよくあいさつできた！','GOOD!'],
-    'チャレンジ':['チャレンジせいこう！','むずかしいことにも勇気を出して挑戦！','LEVEL UP']
+    'おてつだい': ['おてつだいマスター！', 'おうちのおしごとを最後までがんばった！', '120+'],
+    'しゅくだい': ['しゅくだい名人！', 'じぶんで考えて、さいごまでやりきった！', '100+'],
+    'はみがき': ['ピカピカはみがき！', 'まいにちていねいに歯をみがけた！', '30 DAYS'],
+    'おかたづけ': ['おかたづけ名人！', 'つかったものを、もとの場所にもどせた！', '100%'],
+    'あいさつ': ['げんきなあいさつ！', '笑顔で気持ちよくあいさつできた！', 'GOOD!'],
+    'チャレンジ': ['チャレンジせいこう！', 'むずかしいことにも勇気を出して挑戦！', 'LEVEL UP']
   };
+
   $('presets').addEventListener('click', e => {
-    const btn = e.target.closest('[data-preset]'); if(!btn) return;
-    const key = btn.dataset.preset, data = presetText[key];
-    $('title').value = data[0]; $('desc').value = data[1]; $('score').value = data[2];
-    $('vTitle').textContent = data[0]; $('vDesc').textContent = data[1]; $('vScore').textContent = data[2];
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    const data = presetText[btn.dataset.preset];
+    if (!data) return;
+    $('title').value = data[0];
+    $('desc').value = data[1];
+    $('score').value = data[2];
+    $('vTitle').textContent = data[0];
+    $('vDesc').textContent = data[1];
+    $('vScore').textContent = data[2];
   });
+
   $('labelPresets').addEventListener('click', e => {
-    if(!e.target.classList.contains('chip')) return;
-    $('label').value = e.target.textContent.trim(); $('vLabel').textContent = $('label').value;
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const val = chip.textContent.trim();
+    $('label').value = val;
+    $('vLabel').textContent = val;
   });
-  function applyImage(file){
-    if(!file || !file.type.startsWith('image/')) return;
+
+  function applyImage(file) {
+    if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      imageUrl = ev.target.result;
-      art.style.backgroundImage = `url("${imageUrl}")`;
-      cardBg.style.backgroundImage = `url("${imageUrl}")`;
-      cardBg.classList.add('has-image');
+      const url = ev.target.result;
+      art.style.backgroundImage = `url("${url}")`;
+      cardBg.style.backgroundImage = `url("${url}")`;
       $('placeholder').style.display = 'none';
       resetCrop();
     };
     reader.readAsDataURL(file);
   }
-  $('image').addEventListener('change',e=>applyImage(e.target.files[0]));
-  ['dragenter','dragover'].forEach(type=>wrap.addEventListener(type,e=>{e.preventDefault();wrap.classList.add('drop-active')}));
-  ['dragleave','drop'].forEach(type=>wrap.addEventListener(type,e=>{e.preventDefault();wrap.classList.remove('drop-active')}));
-  wrap.addEventListener('drop',e=>applyImage(e.dataTransfer.files[0]));
-  function updateCrop(){
-    const z=+$('zoom').value,x=+$('posX').value,y=+$('posY').value;
-    [art, cardBg].forEach(el => {
-      el.style.setProperty('--img-zoom',z+'%');
-      el.style.setProperty('--img-x',x+'%');
-      el.style.setProperty('--img-y',y+'%');
-      el.style.backgroundPosition = `${x}% ${y}%`;
-      el.style.backgroundSize = `${z}% auto`;
+
+  $('image').addEventListener('change', e => applyImage(e.target.files[0]));
+
+  ['dragenter', 'dragover'].forEach(type => {
+    wrap.addEventListener(type, e => {
+      e.preventDefault();
+      wrap.classList.add('drop-active');
     });
-    $('zoomOut').textContent=z+'%';$('xOut').textContent=x+'%';$('yOut').textContent=y+'%';
+  });
+
+  ['dragleave', 'drop'].forEach(type => {
+    wrap.addEventListener(type, e => {
+      e.preventDefault();
+      wrap.classList.remove('drop-active');
+    });
+  });
+
+  wrap.addEventListener('drop', e => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    applyImage(file);
+  });
+
+  function updateCrop() {
+    const z = +$('zoom').value;
+    const x = +$('posX').value;
+    const y = +$('posY').value;
+    const isFullBg = card.classList.contains('sr') || card.classList.contains('secret');
+    const scaleFactor = z / 100;
+    const bgSize = isFullBg
+      ? `${(100 * scaleFactor).toFixed(1)}% auto`
+      : `${(100 * scaleFactor).toFixed(1)}% auto`;
+
+    [art, cardBg].forEach(el => {
+      el.style.backgroundPosition = `${x}% ${y}%`;
+      el.style.backgroundSize = bgSize;
+    });
+
+    $('zoomOut').textContent = `${z}%`;
+    $('xOut').textContent = `${x}%`;
+    $('yOut').textContent = `${y}%`;
   }
-  function resetCrop(){ $('zoom').value=100;$('posX').value=50;$('posY').value=50;updateCrop(); }
-  ['zoom','posX','posY'].forEach(id=>$(id).addEventListener('input',updateCrop));
-  $('resetCrop').addEventListener('click',resetCrop);
-  let exporting=false, tiltX=0,tiltY=0;
-  function setTilt(x,y){
-    if(exporting)return;
-    const r=card.getBoundingClientRect(), nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
-    tiltY=(nx-.5)*17;tiltX=(.5-ny)*17;
-    const hyp=Math.min(1,Math.sqrt(tiltX*tiltX+tiltY*tiltY)/12);
-    card.style.setProperty('--mx',(nx*100)+'%');card.style.setProperty('--my',(ny*100)+'%');card.style.setProperty('--hyp',hyp.toFixed(2));
-    card.style.transform=`rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+
+  function resetCrop() {
+    $('zoom').value = 100;
+    $('posX').value = 50;
+    $('posY').value = 50;
+    updateCrop();
   }
-  wrap.addEventListener('pointermove',e=>setTilt(e.clientX,e.clientY));
-  wrap.addEventListener('pointerleave',()=>{if(!exporting){tiltX=tiltY=0;card.style.transform='rotateX(0deg) rotateY(0deg)';card.style.setProperty('--hyp',0)}});
-  async function exportCard(format){
-    const btn=format==='png' ? $('savePng') : $('saveJpeg');
-    if(typeof html2canvas==='undefined'){
+
+  ['zoom', 'posX', 'posY'].forEach(id => $(id).addEventListener('input', updateCrop));
+  $('resetCrop').addEventListener('click', resetCrop);
+
+  let exporting = false;
+
+  function setTilt(x, y) {
+    if (exporting) return;
+    const r = card.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (x - r.left) / r.width));
+    const ny = Math.max(0, Math.min(1, (y - r.top) / r.height));
+    const tiltY = (nx - 0.5) * 16;
+    const tiltX = (0.5 - ny) * 16;
+    const hyp = Math.min(1, Math.hypot(tiltX, tiltY) / 12);
+
+    card.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
+    card.style.setProperty('--hyp', hyp.toFixed(2));
+    card.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+  }
+
+  wrap.addEventListener('pointermove', e => setTilt(e.clientX, e.clientY));
+  wrap.addEventListener('pointerleave', () => {
+    if (!exporting) {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      card.style.setProperty('--hyp', '0');
+    }
+  });
+
+  async function exportCard(format) {
+    const btn = format === 'png' ? $('savePng') : $('saveJpeg');
+    if (typeof html2canvas === 'undefined') {
       alert('画像出力ライブラリを読み込めませんでした。インターネット接続を確認してください。');
       return;
     }
-    const oldTransform=card.style.transform;
-    const oldTransition=card.style.transition;
-    const oldHyp=card.style.getPropertyValue('--hyp');
-    exporting=true;
-    btn.disabled=true;
-    btn.textContent='書き出し中…';
-    try{
-      // Wait for web fonts and the currently selected image before capture.
-      if(document.fonts && document.fonts.ready) await document.fonts.ready;
-      const bgImages=[art,cardBg].map(el => getComputedStyle(el).backgroundImage);
-      const imagePromises=bgImages.map(src=>{
-        const match=src.match(/url\(["']?(.*?)["']?\)/);
-        if(!match || !match[1] || match[1]==='none') return Promise.resolve();
-        return new Promise(resolve=>{
-          const img=new Image();
-          img.onload=resolve; img.onerror=resolve; img.src=match[1];
-        });
-      });
-      await Promise.all(imagePromises);
+
+    const oldTransform = card.style.transform;
+    const oldTransition = card.style.transition;
+    exporting = true;
+    btn.disabled = true;
+    btn.textContent = '書き出し中…';
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
 
       card.classList.add('exporting');
-      card.style.transition='none';
-      card.style.transform='none';
-      // Measure only after removing the live 3D tilt; a tilted bounding box is larger
-      // than the actual card and can distort text/layout in the exported bitmap.
-      card.style.setProperty('--hyp', oldHyp || '0.65');
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      const rect=card.getBoundingClientRect();
-      const captureWidth=Math.round(card.offsetWidth);
-      const captureHeight=Math.round(card.offsetHeight);
+      card.style.transition = 'none';
+      card.style.transform = 'none';
 
-      const canvas=await html2canvas(card,{
-        scale:3,
-        width:captureWidth,
-        height:captureHeight,
-        windowWidth:document.documentElement.clientWidth,
-        windowHeight:document.documentElement.clientHeight,
-        scrollX:0,
-        scrollY:0,
-        useCORS:true,
-        allowTaint:false,
-        backgroundColor:format==='jpeg'?'#ffffff':null,
-        logging:false,
-        foreignObjectRendering:false
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      const canvas = await html2canvas(card, {
+        scale: 3,
+        width: Math.round(card.offsetWidth),
+        height: Math.round(card.offsetHeight),
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: format === 'jpeg' ? '#ffffff' : null,
+        logging: false
       });
 
-      let output=canvas;
-      if(format==='jpeg'){
-        const white=document.createElement('canvas');
-        white.width=canvas.width; white.height=canvas.height;
-        const ctx=white.getContext('2d');
-        ctx.fillStyle='#ffffff';
-        ctx.fillRect(0,0,white.width,white.height);
-        ctx.drawImage(canvas,0,0);
-        output=white;
+      let output = canvas;
+      if (format === 'jpeg') {
+        const white = document.createElement('canvas');
+        white.width = canvas.width;
+        white.height = canvas.height;
+        const ctx = white.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, white.width, white.height);
+        ctx.drawImage(canvas, 0, 0);
+        output = white;
       }
-      const blob=await new Promise(resolve=>output.toBlob(resolve,format==='png'?'image/png':'image/jpeg',.96));
-      if(!blob) throw new Error('Canvas export returned an empty blob');
-      const url=URL.createObjectURL(blob);
-      const link=document.createElement('a');
-      link.download=`achievement-card-${new Date().toISOString().slice(0,10)}.${format}`;
-      link.href=url;
+
+      const blob = await new Promise(resolve =>
+        output.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.95)
+      );
+      if (!blob) throw new Error('Failed to create image blob');
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `achievement-card-${new Date().toISOString().slice(0, 10)}.${format}`;
+      link.href = url;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1500);
-    }catch(err){
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) {
       console.error(err);
-      alert('画像の書き出しに失敗しました。画像を変更するか、Chrome / Edgeで再度お試しください。');
-    }finally{
+      alert('画像の書き出しに失敗しました。別の画像でお試しいただくか、ブラウザを変更してください。');
+    } finally {
       card.classList.remove('exporting');
-      card.style.transform=oldTransform;
-      card.style.transition=oldTransition;
-      if(oldHyp) card.style.setProperty('--hyp',oldHyp);
-      else card.style.removeProperty('--hyp');
-      exporting=false;
-      btn.disabled=false;
-      btn.textContent=format==='png'?'⬇ PNGで保存':'⬇ JPEGで保存';
+      card.style.transform = oldTransform;
+      card.style.transition = oldTransition;
+      exporting = false;
+      btn.disabled = false;
+      btn.textContent = format === 'png' ? '⬇ PNGで保存' : '⬇ JPEGで保存';
     }
   }
-  $('savePng').addEventListener('click',()=>exportCard('png'));
-  $('saveJpeg').addEventListener('click',()=>exportCard('jpeg'));
+
+  $('savePng').addEventListener('click', () => exportCard('png'));
+  $('saveJpeg').addEventListener('click', () => exportCard('jpeg'));
+
   updateCrop();
 })();
 </script>
