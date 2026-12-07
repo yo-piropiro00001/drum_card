@@ -1,489 +1,288 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Achievement Card Generator</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 <style>
-
-:root{
-  --card-width:330px;
-  --card-height:462px;
-}
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body{
-  background:#07070a;
-  color:white;
-  font-family:'Noto Sans JP',sans-serif;
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
-
-.container{
-  width:100%;
-  max-width:440px;
-}
-
-h1{
-  text-align:center;
-  margin-bottom:20px;
-  font-family:'Cinzel',serif;
-  font-size:22px;
-  background:linear-gradient(135deg,#ffd700,#fff,#b38728);
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-}
-
-.preview-wrapper{
-  display:flex;
-  justify-content:center;
-  perspective:1000px;
-  margin-bottom:25px;
-}
-
-.tcg-card{
-  width:var(--card-width);
-  height:var(--card-height);
-  border-radius:18px;
-  overflow:hidden;
-  position:relative;
-  transform-style:preserve-3d;
-  transition:0.15s ease;
-}
-
-.full-art-bg{
-  position:absolute;
-  inset:0;
-  background-size:cover;
-  background-position:center;
-  z-index:1;
-  opacity:.95;
-}
-
-.card-overlay{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  pointer-events:none;
-}
-
-.card-inner{
-  position:relative;
-  z-index:3;
-  height:100%;
-  padding:16px;
-  display:flex;
-  flex-direction:column;
-}
-
-.card-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.card-name{
-  font-size:20px;
-  font-weight:900;
-  text-shadow:0 2px 4px rgba(0,0,0,.8);
-}
-
-.card-dp{
-  font-family:'Cinzel',serif;
-  color:#ff5252;
-  font-weight:900;
-  text-shadow:0 2px 4px #000;
-}
-
-.card-dp span{
-  font-size:30px;
-}
-
-.card-art{
-  height:200px;
-  margin-top:10px;
-  border-radius:12px;
-  overflow:hidden;
-  background:#111;
-  background-size:cover;
-  background-position:center;
-  border:2px solid rgba(255,255,255,.15);
-}
-
-.card-body{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-}
-
-.move-block{
-  background:rgba(10,12,18,.85);
-  border-radius:12px;
-  padding:12px;
-}
-
-.move-name{
-  text-align:center;
-  font-size:16px;
-  font-weight:900;
-}
-
-.move-desc{
-  text-align:center;
-  margin-top:8px;
-  line-height:1.6;
-  font-size:12px;
-  color:#d8dee7;
-}
-
-.card-footer{
-  text-align:right;
-  margin-top:8px;
-  font-size:13px;
-}
-
-.controls{
-  background:#12131c;
-  padding:20px;
-  border-radius:18px;
-}
-
-label{
-  display:block;
-  margin-bottom:6px;
-  font-size:12px;
-  color:#94a3b8;
-}
-
-input,
-select{
-  width:100%;
-  margin-bottom:14px;
-  padding:10px 12px;
-  border-radius:10px;
-  border:1px solid #2a2d3d;
-  background:#090a10;
-  color:white;
-}
-
-button{
-  width:100%;
-  border:none;
-  border-radius:30px;
-  padding:15px;
-  cursor:pointer;
-  font-weight:900;
-  background:linear-gradient(135deg,#ffd700,#ff8c00);
-  color:#111;
-}
-
-/* Normal */
-
-.rarity-normal{
-  background:
-  linear-gradient(
-    165deg,
-    #2a2d3d,
-    #151722
-  );
-  border:6px solid #374151;
-}
-
-/* AR */
-
-.rarity-ar{
-  border:3px solid white;
-  background:#000;
-}
-
-.rarity-ar .card-overlay{
-  background:
-  linear-gradient(
-    rgba(255,255,255,.1),
-    rgba(255,255,255,0)
-  );
-}
-
-/* SR */
-
-.rarity-sr{
-  border:4px solid gold;
-  background:
-  linear-gradient(
-    135deg,
-    #bf953f,
-    #fcf6ba,
-    #aa771c
-  );
-  box-shadow:
-  0 0 25px rgba(255,215,0,.6);
-}
-
-.rarity-sr .card-overlay{
-  background:
-  radial-gradient(
-    circle at 20% 20%,
-    rgba(255,255,255,.8),
-    transparent 15px
-  ),
-  radial-gradient(
-    circle at 80% 70%,
-    rgba(255,215,0,.8),
-    transparent 15px
-  );
-}
-
-/* Secret */
-
-.rarity-star3{
-  border:4px solid #ffd700;
-  background:
-  linear-gradient(
-    135deg,
-    #11081d,
-    #03060f
-  );
-  box-shadow:
-  0 0 30px rgba(0,240,255,.6);
-}
-
-.rarity-star3 .card-overlay{
-  background:
-  linear-gradient(
-    110deg,
-    transparent 35%,
-    rgba(0,240,255,.4) 45%,
-    rgba(255,0,255,.4) 50%,
-    transparent 60%
-  );
-}
-
+:root{color-scheme:dark;--bg:#07070a;--panel:#12131c;--line:#292b3a;--muted:#929bad;--gold:#f7d56b}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 22px 48px;background:radial-gradient(ellipse at 50% -15%,#222036 0%,#0b0b11 42%,var(--bg) 75%);color:#eef1f7;font-family:"Noto Sans JP",sans-serif}
+.app{max-width:1180px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 22px}
+h1{font:900 clamp(20px,3vw,29px) Cinzel,serif;letter-spacing:1.4px;margin:0;background:linear-gradient(110deg,#fff3b0,#d5a83e 55%,#fff);color:transparent;background-clip:text}
+.sub{color:#9ba3b4;font-size:12px;margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.08fr);gap:24px;align-items:start}
+.preview-panel{position:sticky;top:18px;min-height:620px;border:1px solid #252638;border-radius:22px;background:linear-gradient(145deg,rgba(25,26,39,.9),rgba(10,11,17,.94));padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.preview-panel:before{content:"";position:absolute;width:440px;height:440px;border-radius:50%;background:#5d4b9a;filter:blur(100px);opacity:.12;pointer-events:none}
+.preview-caption{z-index:1;color:#8f98aa;font:700 10px Cinzel,serif;letter-spacing:2px;margin-bottom:20px}
+.card-stage-wrap{perspective:1100px;z-index:1;touch-action:pan-y}
+.card{--mx:50%;--my:50%;--hyp:0;--tilt:0deg;width:min( min(100%,360px), 360px);aspect-ratio:63/88;position:relative;overflow:hidden;border-radius:18px;transform-style:preserve-3d;transition:transform .12s ease-out;isolation:isolate;background:#171923;box-shadow:0 24px 55px #000b,0 0 0 1px #ffffff22}
+.card:before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.0) 38%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.04) 53%,transparent 70%);background-size:220% 220%;background-position:calc(var(--mx)*1) calc(var(--my)*1);mix-blend-mode:screen;opacity:calc(.15 + var(--hyp)*.65)}
+.card:after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.38),transparent 35%),linear-gradient(135deg,rgba(255,0,190,.12),transparent 32%,rgba(0,230,255,.14) 65%,transparent);mix-blend-mode:color-dodge;opacity:calc(.12 + var(--hyp)*.5)}
+.card-bg{position:absolute;inset:0;background:#11131c center/cover no-repeat;z-index:0}
+.card-bg.has-image{filter:saturate(1.08)}
+.card-inner{position:absolute;inset:0;z-index:2;padding:5.1% 5.5%;display:flex;flex-direction:column;gap:2.1%}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:8%;text-shadow:0 2px 5px #000}
+.rank{font:800 clamp(8px,2.1vw,11px) Cinzel,serif;letter-spacing:.7px;padding:5px 8px;border-radius:5px;background:#10131bd9;border:1px solid #ffffff55;white-space:nowrap}
+.player{font-size:clamp(9px,2.4vw,13px);font-weight:900;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp{font:900 clamp(16px,4.5vw,23px) Cinzel,serif;color:#ffe58c;white-space:nowrap}
+.dp small{font:700 8px "Noto Sans JP";color:#fff}
+.art{height:44%;position:relative;border-radius:9px;overflow:hidden;border:2px solid #ffffff55;background:linear-gradient(145deg,#242b39,#11131b);background-position:var(--img-x,50%) var(--img-y,50%);background-size:var(--img-zoom,100%) auto;background-repeat:no-repeat;box-shadow:inset 0 0 25px #0009,0 4px 12px #0008}
+.art-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#9da8ba;font-size:12px;background:radial-gradient(circle at 50% 40%,#31384a,#11131b 70%)}
+.art-placeholder span{font-size:42px;display:block;margin-bottom:8px}
+.ribbon{position:absolute;right:0;bottom:12px;background:linear-gradient(110deg,#9f2639,#f06c76);color:white;padding:6px 12px 6px 16px;font-size:clamp(8px,2vw,11px);font-weight:900;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9% 50%);filter:drop-shadow(0 2px 4px #0008);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-panel{position:relative;border:1px solid #ffffff40;border-radius:10px;padding:3.5% 4%;background:linear-gradient(135deg,rgba(7,9,16,.94),rgba(24,26,39,.91));box-shadow:0 5px 14px #0008;margin-top:auto}
+.item-label{display:inline-block;font-size:clamp(8px,2vw,10px);font-weight:900;letter-spacing:.4px;color:#17131a;background:linear-gradient(100deg,#fff0a8,#d9a83d);padding:4px 8px;border-radius:4px;margin-bottom:5px}
+.item-title{font-size:clamp(14px,3.8vw,19px);font-weight:900;line-height:1.25;text-shadow:0 2px 5px #000}
+.item-score{font:900 clamp(18px,5vw,26px) Cinzel,serif;color:#ffe28a;text-shadow:0 2px 8px #000;margin-top:2px}
+.item-desc{font-size:clamp(8px,2vw,10px);line-height:1.55;color:#d2d7e1;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.footer{display:flex;justify-content:space-between;align-items:end;gap:8px;padding:2% 1% 0;font-size:clamp(7px,1.8vw,9px);text-shadow:0 2px 4px #000}
+.stat{min-width:0;max-width:42%}.stat b{display:block;color:#ffe9a3;font-size:1.05em}.stat span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.serial{text-align:center;color:#d3d5dd;font:700 clamp(7px,1.7vw,9px) Cinzel,serif;letter-spacing:.5px;flex:1}
+.rarity-foot{font:900 clamp(8px,2vw,11px) Cinzel,serif;color:#ffe08a;white-space:nowrap}
+.card.normal{border:6px solid #454b5b;background:linear-gradient(145deg,#42495a,#151923 25%,#252a36 70%,#0d1018)}
+.card.normal .card-bg{opacity:.22}
+.card.ar{border:2px solid #e6e7ed;background:#0b0d14}
+.card.ar .card-bg{opacity:1}
+.card.ar .art{display:none}
+.card.ar .item-panel{background:rgba(10,13,23,.65);backdrop-filter:blur(9px);border-color:#ffffff75}
+.card.ar .card-inner{background:linear-gradient(180deg,#080a1480,transparent 35%,#080a14a8)}
+.card.sr{border:7px solid transparent;background:linear-gradient(#14131a,#14131a) padding-box,linear-gradient(135deg,#fff1a1,#9b6a13,#fff0a0,#b37a19,#fff3b4) border-box;box-shadow:0 0 22px #e9bd4f55,0 0 45px #e8ad3b33,0 22px 55px #000}
+.card.sr .card-bg{opacity:.35}
+.card.sr .rank,.card.sr .item-panel{border-color:#e9c45d;box-shadow:0 0 13px #e4b84744}
+.card.sr .item-label{background:linear-gradient(90deg,#fff7c8,#d5a13a,#fff2a0)}
+.card.sr:after{background-image:radial-gradient(circle at 15% 15%,#fff9 0 1px,transparent 3px),radial-gradient(circle at 80% 22%,#ffe58c 0 1px,transparent 3px),radial-gradient(circle at 25% 70%,#fff 0 1px,transparent 3px),radial-gradient(circle at 75% 85%,#ffe58c 0 1px,transparent 3px),radial-gradient(circle at var(--mx) var(--my),#fff8,transparent 38%);background-size:100% 100%;opacity:.8}
+.card.secret{border:5px solid transparent;background:linear-gradient(#0a0b15,#0a0b15) padding-box,conic-gradient(from 0deg,#ff4fd8,#ffe66d,#55f5ff,#9d69ff,#ff4fd8) border-box;box-shadow:0 0 28px #8e5dff88,0 0 50px #19d9ff33,0 22px 55px #000}
+.card.secret .card-bg{opacity:1}
+.card.secret .art{display:none}
+.card.secret .card-inner{background:linear-gradient(180deg,#08081770,transparent 32%,#070816b8)}
+.card.secret .item-panel{background:rgba(5,8,20,.67);backdrop-filter:blur(8px);border-color:#a5eaffaa}
+.card.secret .rank{border-color:#a9eaff}
+.card.secret:after{background:conic-gradient(from calc(var(--hyp)*80deg),#ff00cc33,#00eaff55,#ffed6b33,#8b5cf633,#ff00cc33);mix-blend-mode:screen;opacity:.6}
+.card.secret:before{background:repeating-conic-gradient(from 0deg at var(--mx) var(--my),#ffffff00 0deg,#ffffff26 8deg,#00eaff22 14deg,#ff00c822 22deg,#ffffff00 30deg);mix-blend-mode:color-dodge;opacity:.55}
+.controls{background:rgba(18,19,28,.94);border:1px solid #292b3a;border-radius:20px;padding:22px;box-shadow:0 15px 40px #0006}
+.section-title{font:800 12px Cinzel,serif;color:#e9c76b;letter-spacing:1.4px;margin:2px 0 14px}
+.group{margin-bottom:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:11px;font-weight:800;color:#9ca6b8;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #303447;background:#090a11;color:#f5f6fa;border-radius:9px;padding:10px 11px;font:500 13px "Noto Sans JP";outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:#65d9ed;box-shadow:0 0 0 2px #65d9ed20}
+textarea{resize:vertical;min-height:62px}
+input[type=file]{font-size:11px;padding:8px}
+input[type=range]{padding:0;accent-color:#e4bd5c;box-shadow:none}
+.candidates{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #41445a;background:#1a1c29;color:#dce1ec;border-radius:20px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:#e2bd5b;color:#ffe49a}
+.hint{font-size:10px;color:#818b9d;margin-top:5px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.export{border:0;border-radius:11px;padding:13px 10px;font:900 12px "Noto Sans JP";cursor:pointer;color:#14120c;background:linear-gradient(120deg,#fff0a0,#d8a637);box-shadow:0 5px 18px #d6a53a33}
+.export.jpeg{background:linear-gradient(120deg,#e5f7ff,#7db7d8);color:#07111a}
+.export:disabled{opacity:.5;cursor:wait}
+.reset{background:#222535;border:1px solid #3b4055;color:#dce2ee;border-radius:8px;padding:8px 12px;font-size:11px;cursor:pointer}
+.drop-active{outline:2px dashed #f3d06c;outline-offset:5px}
+.note{color:#7f899b;font-size:10px;text-align:center;margin-top:14px;line-height:1.6}
+@media(max-width:800px){body{padding:18px 12px 35px}.layout{grid-template-columns:1fr}.preview-panel{position:relative;top:auto;min-height:0;padding:24px 14px 28px}.card{width:min(82vw,360px)}.controls{padding:18px}.topbar{align-items:start;flex-direction:column}}
+@media(max-width:390px){.row{gap:7px}.controls{padding:14px}.card{width:min(88vw,360px)}}
+@media print{body{background:#fff;padding:0}.controls,.topbar,.preview-caption{display:none!important}.layout{display:block}.preview-panel{border:0;background:white;min-height:0;padding:0}.card{box-shadow:none}}
 </style>
 </head>
-
 <body>
-
-<div class="container">
-
-<h1>Achievement Card Generator</h1>
-
-<div class="preview-wrapper">
-
-<div id="card" class="tcg-card rarity-normal">
-
-<div id="fullArt" class="full-art-bg"></div>
-
-<div class="card-overlay"></div>
-
-<div class="card-inner">
-
-<div class="card-header">
-
-<h2 id="dispName" class="card-name">
-あなた
-</h2>
-
-<div class="card-dp">
-DP <span id="dispDP">100</span>
+<div class="app">
+  <header class="topbar"><div><h1>Achievement Card Generator</h1><div class="sub">きみの「できた！」を、世界にひとつのカードに。</div></div></header>
+  <main class="layout">
+    <section class="preview-panel">
+      <div class="preview-caption">LIVE CARD PREVIEW · 63 × 88 mm RATIO</div>
+      <div class="card-stage-wrap" id="cardWrap">
+        <article class="card normal" id="card">
+          <div class="card-bg" id="cardBg"></div>
+          <div class="card-inner">
+            <div class="card-head">
+              <span class="rank" id="vRarity">BRONZE</span>
+              <span class="player" id="vName">なまえ</span>
+              <span class="dp">♛ <span id="vDp">120</span><small> DP</small></span>
+            </div>
+            <div class="art" id="art">
+              <div class="art-placeholder" id="placeholder"><div><span>✦</span>ここにお気に入りの写真を！</div></div>
+              <div class="ribbon" id="vRibbon">✨ はじめて記念</div>
+            </div>
+            <div class="item-panel">
+              <div class="item-label" id="vLabel">⭐ 達成ワザ</div>
+              <div class="item-title" id="vTitle">おてつだいマスター！</div>
+              <div class="item-score" id="vScore">120+</div>
+              <p class="item-desc" id="vDesc">おうちのおしごとを最後までがんばった！</p>
+            </div>
+            <div class="footer">
+              <div class="stat"><b id="vLeftName">がんばり度</b><span id="vLeftValue">MAX!</span></div>
+              <div class="serial" id="vSerial">NO. 0001</div>
+              <div class="stat" style="text-align:right"><b id="vRightName">ごほうびランク</b><span id="vRightValue">★★★★★</span></div>
+              <div class="rarity-foot" id="vRarityFoot">◇◇</div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="note">カードをマウスや指で動かすと、キラキラの角度が変わります。<br>画像はカード内にドラッグ＆ドロップしても読み込めます。</div>
+    </section>
+    <section class="controls">
+      <div class="section-title">01 / CARD STYLE</div>
+      <div class="group"><label for="rarity">レアリティ</label><select id="rarity"><option value="normal">NORMAL · BRONZE</option><option value="ar">ART RARE · AR</option><option value="sr">SUPER GOLD · SR</option><option value="secret">SECRET LEGEND</option></select></div>
+      <div class="row">
+        <div class="group"><label for="name">プレイヤー名</label><input id="name" value="なまえ" maxlength="18"></div>
+        <div class="group"><label for="dp">DP（達成ポイント）</label><input id="dp" value="120" maxlength="8"></div>
+      </div>
+      <div class="section-title">02 / YOUR ACHIEVEMENT</div>
+      <div class="group"><label>サンプルプリセット</label><div class="candidates" id="presets">
+        <button class="chip" data-preset="おてつだい">🧹 おてつだい</button><button class="chip" data-preset="しゅくだい">✏️ しゅくだい</button><button class="chip" data-preset="はみがき">🪥 はみがき</button><button class="chip" data-preset="おかたづけ">🧸 おかたづけ</button><button class="chip" data-preset="あいさつ">🌞 あいさつ</button><button class="chip" data-preset="チャレンジ">🚀 チャレンジ</button>
+      </div></div>
+      <div class="group"><label for="label">項目バッジ文言（自由入力OK）</label><input id="label" value="⭐ 達成ワザ" maxlength="24"></div>
+      <div class="group"><label>ワンタップ候補</label><div class="candidates" id="labelPresets">
+        <button class="chip">⭐ 達成ワザ</button><button class="chip">✨ とくぎ</button><button class="chip">🍰 すきなたべもの</button><button class="chip">🏆 じまん</button><button class="chip">🚀 ゆめ</button>
+      </div></div>
+      <div class="group"><label for="title">項目タイトル</label><input id="title" value="おてつだいマスター！" maxlength="36"></div>
+      <div class="group"><label for="score">数値 / スコア表記</label><input id="score" value="120+" maxlength="14"></div>
+      <div class="group"><label for="desc">説明文</label><textarea id="desc">おうちのおしごとを最後までがんばった！</textarea></div>
+      <div class="group"><label for="ribbon">記念リボン</label><input id="ribbon" value="✨ はじめて記念" maxlength="24"></div>
+      <div class="section-title">03 / ARTWORK & CROP</div>
+      <div class="group"><label for="image">画像を選択</label><input type="file" id="image" accept="image/*"><div class="hint">JPG / PNG / WebP 対応</div></div>
+      <div class="group"><label for="zoom">ズーム倍率 <output id="zoomOut">100%</output></label><input type="range" id="zoom" min="100" max="240" value="100"></div>
+      <div class="row">
+        <div class="group"><label for="posX">X位置 <output id="xOut">50%</output></label><input type="range" id="posX" min="0" max="100" value="50"></div>
+        <div class="group"><label for="posY">Y位置 <output id="yOut">50%</output></label><input type="range" id="posY" min="0" max="100" value="50"></div>
+      </div>
+      <button class="reset" id="resetCrop" type="button">↺ 画像位置をリセット</button>
+      <div class="section-title" style="margin-top:22px">04 / CARD FOOTER</div>
+      <div class="row">
+        <div class="group"><label for="leftName">左ステータス名</label><input id="leftName" value="がんばり度"></div>
+        <div class="group"><label for="leftValue">左ステータス値</label><input id="leftValue" value="MAX!"></div>
+      </div>
+      <div class="row">
+        <div class="group"><label for="rightName">右ステータス名</label><input id="rightName" value="ごほうびランク"></div>
+        <div class="group"><label for="rightValue">右ステータス値</label><input id="rightValue" value="★★★★★"></div>
+      </div>
+      <div class="group"><label for="serial">シリアル表記</label><input id="serial" value="NO. 0001" maxlength="18"></div>
+      <div class="actions"><button class="export" id="savePng">⬇ PNGで保存</button><button class="export jpeg" id="saveJpeg">⬇ JPEGで保存</button></div>
+      <div class="note">PNGは高精細・透過背景を保持。JPEGは白背景に合成するため、印刷やコンビニプリントにおすすめです。</div>
+    </section>
+  </main>
 </div>
-
-</div>
-
-<div id="dispArt" class="card-art"></div>
-
-<div class="card-body">
-
-<div class="move-block">
-
-<div id="dispSkill" class="move-name">
-達成したこと
-</div>
-
-<p id="dispDesc" class="move-desc">
-ここに説明が表示されます
-</p>
-
-</div>
-
-</div>
-
-<div class="card-footer">
-<span id="dispRare">◇◇</span>
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="controls">
-
-<label>RARITY</label>
-
-<select id="rarity">
-<option value="normal">Normal</option>
-<option value="ar">AR</option>
-<option value="sr">SR</option>
-<option value="star3">Secret Rare</option>
-</select>
-
-<label>NAME</label>
-<input id="name" value="あなた">
-
-<label>DP</label>
-<input id="dp" type="number" value="100">
-
-<label>IMAGE</label>
-<input id="image" type="file" accept="image/*">
-
-<label>ACHIEVEMENT</label>
-<input id="skill" value="達成したこと">
-
-<label>DESCRIPTION</label>
-<input id="desc" value="ここに説明が表示されます">
-
-<button id="download">
-EXPORT CARD IMAGE
-</button>
-
-</div>
-
-</div>
-
 <script>
-
-const card = document.getElementById("card");
-
-const bind=(input,target)=>{
-  document.getElementById(input)
-  .addEventListener("input",e=>{
-    document.getElementById(target).textContent=e.target.value;
+(() => {
+  const $ = id => document.getElementById(id);
+  const card = $('card'), art = $('art'), cardBg = $('cardBg'), wrap = $('cardWrap');
+  let imageUrl = '';
+  const rarityData = {
+    normal:{class:'normal',name:'BRONZE',foot:'◇◇'},
+    ar:{class:'ar',name:'ART RARE',foot:'★ AR'},
+    sr:{class:'sr',name:'SUPER GOLD',foot:'★★ SR'},
+    secret:{class:'secret',name:'SECRET LEGEND',foot:'💎 SECRET'}
+  };
+  const bindings = {
+    name:'vName',dp:'vDp',label:'vLabel',title:'vTitle',score:'vScore',desc:'vDesc',
+    ribbon:'vRibbon',leftName:'vLeftName',leftValue:'vLeftValue',
+    rightName:'vRightName',rightValue:'vRightValue',serial:'vSerial'
+  };
+  Object.entries(bindings).forEach(([input,output]) => {
+    $(input).addEventListener('input', () => { $(output).textContent = $(input).value; });
   });
-};
-
-bind("name","dispName");
-bind("dp","dispDP");
-bind("skill","dispSkill");
-bind("desc","dispDesc");
-
-const rarityMap={
- normal:"◇◇",
- ar:"☆",
- sr:"☆☆",
- star3:"SR 💎"
-};
-
-document
-.getElementById("rarity")
-.addEventListener("change",e=>{
-
- card.className=
- `tcg-card rarity-${e.target.value}`;
-
- document
- .getElementById("dispRare")
- .textContent=
- rarityMap[e.target.value];
-
-});
-
-document
-.getElementById("image")
-.addEventListener("change",e=>{
-
- const file=e.target.files[0];
-
- if(!file) return;
-
- const reader=new FileReader();
-
- reader.onload=ev=>{
-
-   const img=ev.target.result;
-
-   document
-   .getElementById("dispArt")
-   .style.backgroundImage=`url(${img})`;
-
-   document
-   .getElementById("fullArt")
-   .style.backgroundImage=`url(${img})`;
-
- };
-
- reader.readAsDataURL(file);
-
-});
-
-const wrapper=document.querySelector(".preview-wrapper");
-
-wrapper.addEventListener("mousemove",e=>{
-
- const rect=card.getBoundingClientRect();
-
- const x=e.clientX-rect.left-rect.width/2;
- const y=e.clientY-rect.top-rect.height/2;
-
- card.style.transform=
- `rotateY(${x/18}deg) rotateX(${-y/18}deg)`;
-
-});
-
-wrapper.addEventListener("mouseleave",()=>{
-
- card.style.transform=
- "rotateY(0deg) rotateX(0deg)";
-
-});
-
-document
-.getElementById("download")
-.addEventListener("click",()=>{
-
- card.style.transform="none";
-
- html2canvas(card,{
-   scale:3,
-   backgroundColor:null,
-   useCORS:true
- })
- .then(canvas=>{
-
-   const link=
-   document.createElement("a");
-
-   link.download=
-   `achievement-card-${Date.now()}.png`;
-
-   link.href=
-   canvas.toDataURL("image/png");
-
-   link.click();
-
- });
-
-});
-
+  $('rarity').addEventListener('change', e => {
+    const data = rarityData[e.target.value];
+    card.classList.remove('normal','ar','sr','secret');
+    card.classList.add(data.class);
+    $('vRarity').textContent = data.name;
+    $('vRarityFoot').textContent = data.foot;
+  });
+  const presetText = {
+    'おてつだい':['おてつだいマスター！','おうちのおしごとを最後までがんばった！','120+'],
+    'しゅくだい':['しゅくだい名人！','じぶんで考えて、さいごまでやりきった！','100+'],
+    'はみがき':['ピカピカはみがき！','まいにちていねいに歯をみがけた！','30 DAYS'],
+    'おかたづけ':['おかたづけ名人！','つかったものを、もとの場所にもどせた！','100%'],
+    'あいさつ':['げんきなあいさつ！','笑顔で気持ちよくあいさつできた！','GOOD!'],
+    'チャレンジ':['チャレンジせいこう！','むずかしいことにも勇気を出して挑戦！','LEVEL UP']
+  };
+  $('presets').addEventListener('click', e => {
+    const btn = e.target.closest('[data-preset]'); if(!btn) return;
+    const key = btn.dataset.preset, data = presetText[key];
+    $('title').value = data[0]; $('desc').value = data[1]; $('score').value = data[2];
+    $('vTitle').textContent = data[0]; $('vDesc').textContent = data[1]; $('vScore').textContent = data[2];
+  });
+  $('labelPresets').addEventListener('click', e => {
+    if(!e.target.classList.contains('chip')) return;
+    $('label').value = e.target.textContent.trim(); $('vLabel').textContent = $('label').value;
+  });
+  function applyImage(file){
+    if(!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      imageUrl = ev.target.result;
+      art.style.backgroundImage = `url("${imageUrl}")`;
+      cardBg.style.backgroundImage = `url("${imageUrl}")`;
+      cardBg.classList.add('has-image');
+      $('placeholder').style.display = 'none';
+      resetCrop();
+    };
+    reader.readAsDataURL(file);
+  }
+  $('image').addEventListener('change',e=>applyImage(e.target.files[0]));
+  ['dragenter','dragover'].forEach(type=>wrap.addEventListener(type,e=>{e.preventDefault();wrap.classList.add('drop-active')}));
+  ['dragleave','drop'].forEach(type=>wrap.addEventListener(type,e=>{e.preventDefault();wrap.classList.remove('drop-active')}));
+  wrap.addEventListener('drop',e=>applyImage(e.dataTransfer.files[0]));
+  function updateCrop(){
+    const z=+$('zoom').value,x=+$('posX').value,y=+$('posY').value;
+    art.style.setProperty('--img-zoom',z+'%');
+    art.style.setProperty('--img-x',x+'%');
+    art.style.setProperty('--img-y',y+'%');
+    $('zoomOut').textContent=z+'%';$('xOut').textContent=x+'%';$('yOut').textContent=y+'%';
+  }
+  function resetCrop(){ $('zoom').value=100;$('posX').value=50;$('posY').value=50;updateCrop(); }
+  ['zoom','posX','posY'].forEach(id=>$(id).addEventListener('input',updateCrop));
+  $('resetCrop').addEventListener('click',resetCrop);
+  let exporting=false, tiltX=0,tiltY=0;
+  function setTilt(x,y){
+    if(exporting)return;
+    const r=card.getBoundingClientRect(), nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
+    tiltY=(nx-.5)*17;tiltX=(.5-ny)*17;
+    const hyp=Math.min(1,Math.sqrt(tiltX*tiltX+tiltY*tiltY)/12);
+    card.style.setProperty('--mx',(nx*100)+'%');card.style.setProperty('--my',(ny*100)+'%');card.style.setProperty('--hyp',hyp.toFixed(2));
+    card.style.transform=`rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+  }
+  wrap.addEventListener('pointermove',e=>setTilt(e.clientX,e.clientY));
+  wrap.addEventListener('pointerleave',()=>{if(!exporting){tiltX=tiltY=0;card.style.transform='rotateX(0deg) rotateY(0deg)';card.style.setProperty('--hyp',0)}});
+  async function exportCard(format){
+    const btn=format==='png'?$('savePng'):$('saveJpeg');
+    if(typeof html2canvas==='undefined'){alert('画像出力ライブラリを読み込めませんでした。インターネット接続を確認してください。');return}
+    const oldTransform=card.style.transform, oldTransition=card.style.transition;
+    exporting=true;btn.disabled=true;btn.textContent='書き出し中…';
+    try{
+      card.style.transition='none';card.style.transform='none';
+      card.style.setProperty('--hyp',0);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const canvas=await html2canvas(card,{scale:3,useCORS:true,backgroundColor:format==='jpeg'?'#ffffff':null,logging:false});
+      let output=canvas;
+      if(format==='jpeg'){
+        const white=document.createElement('canvas');white.width=canvas.width;white.height=canvas.height;
+        const ctx=white.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,white.width,white.height);ctx.drawImage(canvas,0,0);output=white;
+      }
+      const link=document.createElement('a');
+      link.download=`achievement-card-${new Date().toISOString().slice(0,10)}.${format}`;
+      link.href=output.toDataURL(format==='png'?'image/png':'image/jpeg',.96);
+      link.click();
+    }catch(err){console.error(err);alert('画像の書き出しに失敗しました。画像を変更して再度お試しください。')}
+    finally{
+      card.style.transform=oldTransform;card.style.transition=oldTransition;exporting=false;btn.disabled=false;btn.textContent=format==='png'?'⬇ PNGで保存':'⬇ JPEGで保存';
+    }
+  }
+  $('savePng').addEventListener('click',()=>exportCard('png'));
+  $('saveJpeg').addEventListener('click',()=>exportCard('jpeg'));
+  updateCrop();
+})();
 </script>
-
 </body>
-</html>
+</html>'''
+path = Path("/mnt/data/achievement_card_generator.html")
+path.write_text(html, encoding="utf-8")
+print(f"作成しました: {path} ({path.stat().st_size:,} bytes)")
